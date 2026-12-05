@@ -21,6 +21,12 @@ App web (pensada para el celular) para el taller de cerámica **Kirkira**.
 | Números: % transferencia/efectivo, cobrado por mes | |
 | Alumnas, planes, vencimiento, recargo, otras administradoras | |
 
+**Precios iniciales** (editables en Ajustes): cuota mensual de adultos y adolescentes $96.000 (clase de 2 h),
+niños $84.000 (clase de 1 h 15). Clase suelta: adultos/adolescentes $30.000, niños $24.000.
+
+**Estética:** sigue la identidad del taller: logo "kirkira." en serif sobre círculo negro, títulos en
+mayúsculas con letras separadas (Jost), etiquetas monoespaciadas (IBM Plex Mono), fondo blanco hueso.
+
 **Reglas de cobro:** la cuota se paga del 1 al día de vencimiento (10, configurable). Después se suma el
 recargo (10%, configurable). Solo se cuentan los pagos **confirmados** por una dueña.
 

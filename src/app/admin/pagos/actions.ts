@@ -92,7 +92,10 @@ export async function registerOther(_p: ActionResult, form: FormData): Promise<A
   const method = String(form.get("method") ?? "");
   const amount = parseAmount(form.get("amount"));
   const paidOn = parseDate(form.get("paidOn"));
-  const note = String(form.get("note") ?? "").trim() || null;
+  const group = String(form.get("group") ?? "");
+  const rawNote = String(form.get("note") ?? "").trim();
+  const groupLabel = kind === "clase_suelta" ? (group === "ninos" ? "Niños" : "Adultos") : "";
+  const note = [groupLabel, rawNote].filter(Boolean).join(" · ") || null;
   if (!payer) return { error: "Escribí quién pagó." };
   if (kind !== "clase_suelta" && kind !== "otro") return { error: "Tipo inválido." };
   if (method !== "efectivo" && method !== "transferencia") return { error: "Elegí el medio de pago." };

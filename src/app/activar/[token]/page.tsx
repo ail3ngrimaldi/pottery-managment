@@ -3,7 +3,7 @@ import Link from "next/link";
 import { sql } from "@/lib/db";
 import { hashToken } from "@/lib/auth";
 import { formatPhone } from "@/lib/phone";
-import { Wordmark, buttonClass } from "@/components/ui";
+import { LogoBadge, buttonClass } from "@/components/ui";
 import { ActivateForm } from "./form";
 
 export const metadata: Metadata = { title: "Activar cuenta" };
@@ -19,7 +19,7 @@ export default async function ActivatePage({ params }: PageProps<"/activar/[toke
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">
       <div className="mb-8 text-center">
-        <Wordmark className="text-[40px]" />
+        <LogoBadge size={132} />
       </div>
       {acc ? (
         <>

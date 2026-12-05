@@ -4,7 +4,7 @@ import { getAccount } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { sql } from "@/lib/db";
 import { whatsappLink } from "@/lib/phone";
-import { Wordmark } from "@/components/ui";
+import { LogoBadge } from "@/components/ui";
 import { LoginForm } from "./form";
 
 export const metadata: Metadata = { title: "Ingresar" };
@@ -17,10 +17,13 @@ export default async function LoginPage() {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">
       <div className="mb-10 text-center">
-        <Wordmark className="text-[44px]" />
-        <p className="mt-2 text-sm text-ink-2">taller de cerámica</p>
+        <LogoBadge size={132} />
+        <p className="eyebrow mt-5">clases de cerámica · san isidro</p>
       </div>
-      <LoginForm />
+      <div className="relative rounded-2xl border border-line bg-paper p-6 pt-8 shadow-sm">
+        <span className="tape -top-3.5 left-1/2 w-32 -translate-x-1/2 -rotate-2" aria-hidden />
+        <LoginForm />
+      </div>
       <p className="mt-8 text-center text-[13px] text-ink-3">
         ¿Primera vez u olvidaste la contraseña?{" "}
         {s.whatsappTaller ? (

@@ -171,16 +171,16 @@ function Preview({
     <div className="space-y-5">
       <div className="grid grid-cols-3 gap-3">
         <Card className="p-4">
-          <div className="text-[13px] text-ink-2">Se van a importar</div>
-          <div className="font-display text-[32px] leading-none">{toImport}</div>
+          <div className="eyebrow">Se van a importar</div>
+          <div className="mt-2 font-display text-[32px] font-light leading-none">{toImport}</div>
         </Card>
         <Card className="p-4">
-          <div className="text-[13px] text-ink-2">Con avisos</div>
-          <div className="font-display text-[32px] leading-none text-warn">{warn}</div>
+          <div className="eyebrow">Con avisos</div>
+          <div className="mt-2 font-display text-[32px] font-light leading-none text-warn">{warn}</div>
         </Card>
         <Card className="p-4">
-          <div className="text-[13px] text-ink-2">No se importan</div>
-          <div className="font-display text-[32px] leading-none text-ink-3">{out}</div>
+          <div className="eyebrow">No se importan</div>
+          <div className="mt-2 font-display text-[32px] font-light leading-none text-ink-3">{out}</div>
         </Card>
       </div>
 

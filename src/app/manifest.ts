@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Turnos y cuotas del taller",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
+    background_color: "#f3f1ec",
+    theme_color: "#161616",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

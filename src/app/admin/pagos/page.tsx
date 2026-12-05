@@ -110,8 +110,8 @@ export default async function PagosPage({ searchParams }: PageProps<"/admin/pago
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className="p-4">
-          <div className="text-[13px] text-ink-2">Pagaron</div>
-          <div className="mt-1 font-display text-[32px] leading-none">
+          <div className="eyebrow">Pagaron</div>
+          <div className="mt-2 font-display text-[32px] font-light leading-none">
             {paid.length}
             <span className="text-lg text-ink-3"> / {total}</span>
           </div>
@@ -120,20 +120,20 @@ export default async function PagosPage({ searchParams }: PageProps<"/admin/pago
           </div>
         </Card>
         <Card className="p-4">
-          <div className="text-[13px] text-ink-2">Por verificar</div>
-          <div className="mt-1 font-display text-[32px] leading-none">{pending.length}</div>
+          <div className="eyebrow">Por verificar</div>
+          <div className="mt-2 font-display text-[32px] font-light leading-none">{pending.length}</div>
           <div className="mt-3 text-[12px] text-ink-3">transferencias informadas</div>
         </Card>
         <Card className="p-4">
-          <div className="text-[13px] text-ink-2">Deben</div>
-          <div className="mt-1 font-display text-[32px] leading-none">{owing.length}</div>
+          <div className="eyebrow">Deben</div>
+          <div className="mt-2 font-display text-[32px] font-light leading-none">{owing.length}</div>
           <div className="mt-3 text-[12px] text-ink-3">
             {money(owingAmount)} · {late ? <span className="text-bad">venció el {shortDate(dueDate(monthKey, s.vencimientoDia))}</span> : isFuture ? "mes futuro" : `vence el ${shortDate(dueDate(monthKey, s.vencimientoDia))}`}
           </div>
         </Card>
         <Card className="p-4">
-          <div className="text-[13px] text-ink-2">Cobrado</div>
-          <div className="mt-1 font-display text-[23px] leading-none sm:text-[28px]">{money(collected)}</div>
+          <div className="eyebrow">Cobrado</div>
+          <div className="mt-2 font-display text-[23px] font-light leading-none sm:text-[28px]">{money(collected)}</div>
           <div className="mt-3">
             <SplitBar transfer={byMethod.transferencia.total} cash={byMethod.efectivo.total} compact />
           </div>
@@ -153,7 +153,7 @@ export default async function PagosPage({ searchParams }: PageProps<"/admin/pago
       <section className="mt-10">
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="font-display text-xl">Clases sueltas y otros cobros</h2>
-          <OtherPaymentButton defaultAmount={s.precioClaseSuelta} today={today} />
+          <OtherPaymentButton prices={{ adultos: s.precioSueltaAdultos, ninos: s.precioSueltaNinos }} today={today} />
         </div>
         {others.length === 0 ? (
           <p className="text-sm text-ink-3">No hay cobros sueltos en {monthLabel(monthKey)}.</p>

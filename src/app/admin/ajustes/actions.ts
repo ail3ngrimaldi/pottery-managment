@@ -19,12 +19,14 @@ export async function saveCobro(_p: FormState, form: FormData): Promise<FormStat
   await requireAdmin();
   const dia = Number(form.get("vencimiento_dia"));
   const recargo = Number(form.get("recargo_porcentaje"));
-  const suelta = Number(String(form.get("precio_clase_suelta") ?? "").replace(/\D/g, "") || 0);
+  const sueltaAd = Number(String(form.get("precio_clase_suelta_adultos") ?? "").replace(/\D/g, "") || 0);
+  const sueltaNi = Number(String(form.get("precio_clase_suelta_ninos") ?? "").replace(/\D/g, "") || 0);
   if (!(dia >= 1 && dia <= 28)) return { error: "El día de vencimiento tiene que ser entre 1 y 28." };
   if (!(recargo >= 0 && recargo <= 100)) return { error: "El recargo tiene que ser entre 0 y 100%." };
   await saveSetting("vencimiento_dia", String(dia));
   await saveSetting("recargo_porcentaje", String(recargo));
-  await saveSetting("precio_clase_suelta", String(suelta));
+  await saveSetting("precio_clase_suelta_adultos", String(sueltaAd));
+  await saveSetting("precio_clase_suelta_ninos", String(sueltaNi));
   return done();
 }
 

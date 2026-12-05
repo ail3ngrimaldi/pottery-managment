@@ -4,7 +4,8 @@ import { sql } from "./db";
 export type Settings = {
   vencimientoDia: number;
   recargoPorcentaje: number;
-  precioClaseSuelta: number;
+  precioSueltaAdultos: number;
+  precioSueltaNinos: number;
   transferenciaAlias: string;
   transferenciaCbu: string;
   transferenciaTitular: string;
@@ -17,7 +18,8 @@ export async function getSettings(): Promise<Settings> {
   return {
     vencimientoDia: Number(m.get("vencimiento_dia") ?? 10) || 10,
     recargoPorcentaje: Number(m.get("recargo_porcentaje") ?? 0) || 0,
-    precioClaseSuelta: Number(m.get("precio_clase_suelta") ?? 0) || 0,
+    precioSueltaAdultos: Number(m.get("precio_clase_suelta_adultos") ?? 0) || 0,
+    precioSueltaNinos: Number(m.get("precio_clase_suelta_ninos") ?? 0) || 0,
     transferenciaAlias: m.get("transferencia_alias") ?? "",
     transferenciaCbu: m.get("transferencia_cbu") ?? "",
     transferenciaTitular: m.get("transferencia_titular") ?? "",

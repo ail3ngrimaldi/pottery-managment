@@ -8,16 +8,16 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const acc = await requireAdmin();
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <header className="sticky top-0 z-20 bg-charcoal text-[#f3f1ec]">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/admin/pagos" className="flex items-baseline gap-2">
-            <Wordmark />
-            <span className="hidden text-xs uppercase tracking-[0.14em] text-ink-3 sm:inline">admin</span>
+            <Wordmark size={24} />
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-white/45 sm:inline">admin</span>
           </Link>
           <AdminNav />
           <form action={logout} className="flex items-center gap-3">
-            <span className="hidden text-sm text-ink-3 lg:inline">{acc.name}</span>
-            <button className="text-sm text-ink-2 underline-offset-2 hover:underline">Salir</button>
+            <span className="hidden text-sm text-white/50 lg:inline">{acc.name}</span>
+            <button className="text-sm text-white/75 underline-offset-2 hover:text-white hover:underline">Salir</button>
           </form>
         </div>
       </header>

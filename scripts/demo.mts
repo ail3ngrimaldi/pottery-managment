@@ -125,7 +125,7 @@ for (let back = 6; back >= 0; back--) {
 await sql`update settings set value = 'kirkira.ceramica' where key = 'transferencia_alias'`;
 await sql`update settings set value = '0000003100012345678901' where key = 'transferencia_cbu'`;
 await sql`update settings set value = 'Kirkira Cerámica' where key = 'transferencia_titular'`;
-await sql`update settings set value = '30000' where key = 'precio_clase_suelta'`;
+await sql`update settings set value = '30000' where key = 'precio_clase_suelta_adultos'`;
 await sql`update settings set value = '5491144444444' where key = 'whatsapp_taller'`;
 
 console.log(`Demo cargada: ${ids.length} alumnas, ${slots.length} turnos.`);

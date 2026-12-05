@@ -4,10 +4,32 @@ export function cx(...xs: (string | false | null | undefined)[]) {
   return xs.filter(Boolean).join(" ");
 }
 
-export function Wordmark({ className }: { className?: string }) {
+/** Logo: "kirkira." en serif con "taller" chiquito arriba, como el del taller */
+export function Wordmark({ className, taller = true, size }: { className?: string; taller?: boolean; size?: number }) {
   return (
-    <span className={cx("font-display text-[26px] leading-none tracking-[-0.02em]", className)}>
-      kirkira
+    <span
+      className={cx("relative inline-block font-serif leading-none tracking-[0.01em]", !size && "text-[24px]", className)}
+      style={size ? { fontSize: size } : undefined}
+      aria-label="kirkira taller"
+    >
+      {taller && (
+        <span aria-hidden className="absolute -top-[0.42em] right-[0.32em] font-display text-[0.24em] font-medium uppercase tracking-[0.25em]">
+          taller
+        </span>
+      )}
+      kirkira.
+    </span>
+  );
+}
+
+/** El logo dentro del círculo negro (como el avatar de Instagram) */
+export function LogoBadge({ size = 128 }: { size?: number }) {
+  return (
+    <span
+      className="inline-grid place-items-center rounded-full bg-charcoal text-[#f3f1ec]"
+      style={{ width: size, height: size }}
+    >
+      <Wordmark size={Math.round(size * 0.21)} />
     </span>
   );
 }
@@ -58,10 +80,14 @@ export function Card({ children, className }: { children: ReactNode; className?:
   return <div className={cx("rounded-2xl border border-line bg-paper", className)}>{children}</div>;
 }
 
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx("eyebrow", className)}>{children}</div>;
+}
+
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <h1 className="font-display text-[30px] leading-tight tracking-[-0.01em]">{title}</h1>
+      <h1 className="title-wide text-[22px] leading-tight sm:text-[26px]">{title}</h1>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );

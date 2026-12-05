@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { IBM_Plex_Mono, Inter, Jost, Libre_Caslon_Text } from "next/font/google";
 import "./globals.css";
 
-const display = Fraunces({ variable: "--font-display", subsets: ["latin"], axes: ["SOFT", "opsz"] });
+// Sans geométrica para títulos y números, serif para el logo, monoespaciada para etiquetas
+const display = Jost({ variable: "--font-display", subsets: ["latin"] });
+const serif = Libre_Caslon_Text({ variable: "--font-serif", subsets: ["latin"], weight: ["400", "700"] });
+const mono = IBM_Plex_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "500"] });
 const body = Inter({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -12,14 +15,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#161616",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-AR" className={`${display.variable} ${body.variable} h-full antialiased`}>
+    <html lang="es-AR" className={`${display.variable} ${serif.variable} ${mono.variable} ${body.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans text-[15px]">{children}</body>
     </html>
   );

@@ -65,18 +65,18 @@ export default async function Home() {
   const multi = students.length > 1;
 
   return (
-    <div className="flex flex-1 flex-col bg-paper">
-      <header className="border-b border-line">
-        <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-5">
-          <Wordmark />
+    <div className="flex flex-1 flex-col">
+      <header className="bg-charcoal text-[#f3f1ec]">
+        <div className="mx-auto flex h-16 max-w-lg items-center justify-between px-5">
+          <Wordmark size={24} />
           <form action={logout}>
-            <button className="text-sm text-ink-2 hover:underline">Salir</button>
+            <button className="text-sm text-white/75 hover:text-white hover:underline">Salir</button>
           </form>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-lg flex-1 space-y-6 px-5 py-6">
-        <h1 className="font-display text-[28px] leading-tight">
+        <h1 className="font-display text-[28px] font-light leading-tight">
           {/^familia\b/i.test(acc.name) ? "¡Hola!" : `Hola, ${acc.name.split(" ")[0]}`} 👋
         </h1>
 
@@ -94,11 +94,11 @@ export default async function Home() {
 
           return (
             <section key={st.id} className="space-y-3">
-              {multi && <h2 className="font-display text-xl">{st.name}</h2>}
+              {multi && <h2 className="title-wide text-[15px]">{st.name}</h2>}
               <Card className="p-5">
                 <div className="mb-4 flex items-start justify-between gap-3">
                   <div>
-                    <div className="text-[13px] text-ink-3">{multi ? "Turno" : "Tu turno"}</div>
+                    <div className="eyebrow mb-1">{multi ? "Turno" : "Tu turno"}</div>
                     {st.slots.length ? (
                       st.slots.map((sl) => (
                         <div key={sl.id} className="font-medium">
@@ -178,7 +178,7 @@ export default async function Home() {
 
         {(s.transferenciaAlias || s.transferenciaCbu) && (
           <Card className="p-5">
-            <h2 className="mb-3 font-display text-xl">Datos para transferir</h2>
+            <h2 className="eyebrow mb-4">Datos para transferir</h2>
             <dl className="space-y-3 text-sm">
               {s.transferenciaAlias && (
                 <div className="flex items-center justify-between gap-3">
@@ -210,7 +210,7 @@ export default async function Home() {
         )}
 
         <Card className="border-dashed p-5 text-sm text-ink-2">
-          <div className="font-medium text-ink">Muy pronto</div>
+          <div className="eyebrow mb-1 text-ink">Muy pronto</div>
           Vas a poder avisar si faltás y anotarte para recuperar en otro turno con lugar, desde acá.
         </Card>
 

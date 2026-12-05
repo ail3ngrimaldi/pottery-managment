@@ -49,8 +49,8 @@ export default async function StatsPage() {
 
       <div className="mb-6 grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
-          <div className="text-sm text-ink-2">{capitalize(monthLabel(cur))} · por monto</div>
-          <div className="mb-4 mt-1 font-display text-[40px] leading-none">
+          <div className="eyebrow">{capitalize(monthLabel(cur))} · por monto</div>
+          <div className="mb-4 mt-2 font-display text-[40px] font-light leading-none">
             {pctT(now.transfer, now.cash)}%
             <span className="ml-2 text-base text-ink-3">por transferencia</span>
           </div>
@@ -61,8 +61,8 @@ export default async function StatsPage() {
           </div>
         </Card>
         <Card className="p-5">
-          <div className="text-sm text-ink-2">Últimos 6 meses · por monto</div>
-          <div className="mb-4 mt-1 font-display text-[40px] leading-none">
+          <div className="eyebrow">Últimos 6 meses · por monto</div>
+          <div className="mb-4 mt-2 font-display text-[40px] font-light leading-none">
             {pctT(sum.t, sum.c)}%<span className="ml-2 text-base text-ink-3">por transferencia</span>
           </div>
           <SplitBar transfer={sum.t} cash={sum.c} />

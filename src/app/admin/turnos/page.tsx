@@ -49,10 +49,10 @@ export default async function TurnosPage() {
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         {totals.map((t) => (
           <Card key={t.c} className="p-4">
-            <div className="text-[13px] text-ink-2">
+            <div className="eyebrow">
               {CATEGORY_LABEL[t.c]} · {t.n} turno{t.n === 1 ? "" : "s"}
             </div>
-            <div className="mt-1 font-display text-[26px] leading-none">
+            <div className="mt-2 font-display text-[26px] font-light leading-none">
               {t.cap - t.enrolled}{" "}
               <span className="text-base text-ink-3">
                 {t.cap - t.enrolled === 1 ? "lugar libre" : "lugares libres"} de {t.cap}
@@ -68,7 +68,7 @@ export default async function TurnosPage() {
         <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
           {days.map((d) => (
             <div key={d}>
-              <h2 className="mb-2 text-sm font-medium uppercase tracking-[0.12em] text-ink-2">{WEEKDAYS[d]}</h2>
+              <h2 className="eyebrow mb-2">{WEEKDAYS[d]}</h2>
               <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
                 {active
                   .filter((s) => s.weekday === d)

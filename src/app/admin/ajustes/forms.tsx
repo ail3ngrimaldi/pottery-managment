@@ -19,15 +19,18 @@ export function CobroForm({ s }: { s: Settings }) {
   const [state, action, pending] = useActionState(saveCobro, {});
   return (
     <form onSubmit={keepValues(action)} className="space-y-4">
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Field label="Vence el día">
           <input name="vencimiento_dia" type="number" min={1} max={28} defaultValue={s.vencimientoDia} className={inputClass} />
         </Field>
         <Field label="Recargo (%)">
           <input name="recargo_porcentaje" type="number" min={0} max={100} defaultValue={s.recargoPorcentaje} className={inputClass} />
         </Field>
-        <Field label="Clase suelta ($)">
-          <input name="precio_clase_suelta" inputMode="numeric" defaultValue={s.precioClaseSuelta || ""} className={inputClass} />
+        <Field label="Suelta adultos ($)" hint="y adolescentes">
+          <input name="precio_clase_suelta_adultos" inputMode="numeric" defaultValue={s.precioSueltaAdultos || ""} className={inputClass} />
+        </Field>
+        <Field label="Suelta niños ($)">
+          <input name="precio_clase_suelta_ninos" inputMode="numeric" defaultValue={s.precioSueltaNinos || ""} className={inputClass} />
         </Field>
       </div>
       <Status state={state} />

@@ -392,7 +392,9 @@ function PaymentDetail({ row, monthKey, onDone }: { row: RowVM; monthKey: string
   );
 }
 
-export function OtherPaymentButton({ defaultAmount, today }: { defaultAmount: number; today: string }) {
+type SueltaPrices = { adultos: number; ninos: number };
+
+export function OtherPaymentButton({ prices, today }: { prices: SueltaPrices; today: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -400,15 +402,20 @@ export function OtherPaymentButton({ defaultAmount, today }: { defaultAmount: nu
         + Clase suelta
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Registrar cobro suelto">
-        <OtherForm defaultAmount={defaultAmount} today={today} onDone={() => setOpen(false)} />
+        <OtherForm prices={prices} today={today} onDone={() => setOpen(false)} />
       </Modal>
     </>
   );
 }
 
-function OtherForm({ defaultAmount, today, onDone }: { defaultAmount: number; today: string; onDone: () => void }) {
+function OtherForm({ prices, today, onDone }: { prices: SueltaPrices; today: string; onDone: () => void }) {
   const [state, action, pending] = useActionState(registerOther, {});
   useCloseOnOk(state, onDone);
+  const [kind, setKind] = useState("clase_suelta");
+  const [group, setGroup] = useState<"adultos" | "ninos">("adultos");
+  const [override, setOverride] = useState<string | null>(null);
+  const suggested = kind === "clase_suelta" ? String(prices[group] || "") : "";
+  const amount = override ?? suggested;
   return (
     <form onSubmit={keepValues(action)} className="space-y-4">
       <Field label="¿Quién pagó?">
@@ -418,12 +425,32 @@ function OtherForm({ defaultAmount, today, onDone }: { defaultAmount: number; to
         <Segmented
           name="kind"
           defaultValue="clase_suelta"
+          onChange={(v) => {
+            setKind(v);
+            setOverride(null);
+          }}
           options={[
             { value: "clase_suelta", label: "Clase suelta" },
             { value: "otro", label: "Otro" },
           ]}
         />
       </Field>
+      {kind === "clase_suelta" && (
+        <Field label="Grupo">
+          <Segmented
+            name="group"
+            defaultValue="adultos"
+            onChange={(v) => {
+              setGroup(v as "adultos" | "ninos");
+              setOverride(null);
+            }}
+            options={[
+              { value: "adultos", label: "Adultos / adolesc." },
+              { value: "ninos", label: "Niños" },
+            ]}
+          />
+        </Field>
+      )}
       <Field label="¿Cómo pagó?">
         <Segmented
           name="method"
@@ -436,7 +463,14 @@ function OtherForm({ defaultAmount, today, onDone }: { defaultAmount: number; to
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Monto">
-          <input name="amount" inputMode="numeric" defaultValue={defaultAmount || ""} className={inputClass} required />
+          <input
+            name="amount"
+            inputMode="numeric"
+            value={amount}
+            onChange={(e) => setOverride(e.target.value)}
+            className={inputClass}
+            required
+          />
         </Field>
         <Field label="Fecha">
           <input name="paidOn" type="date" defaultValue={today} className={inputClass} required />

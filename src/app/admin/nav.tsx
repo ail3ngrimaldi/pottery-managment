@@ -34,8 +34,8 @@ export function AdminNav() {
             key={it.href}
             href={it.href}
             className={cx(
-              "rounded-full px-3.5 py-1.5 text-sm transition-colors",
-              active(it.href) ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2 hover:text-ink",
+              "rounded-full px-3.5 py-1.5 font-display text-[13px] uppercase tracking-[0.14em] transition-colors",
+              active(it.href) ? "bg-[#f3f1ec] text-ink" : "text-white/65 hover:bg-white/10 hover:text-white",
             )}
           >
             {it.label}
@@ -49,7 +49,7 @@ export function AdminNav() {
 export function AdminTabBar() {
   const active = useActive();
   return (
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5">
           {ITEMS.map((it) => (
             <Link
