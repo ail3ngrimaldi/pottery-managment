@@ -47,6 +47,9 @@ export default async function AlumnasPage({ searchParams }: PageProps<"/admin/al
   return (
     <>
       <PageTitle title="Alumnas">
+        <Link href="/admin/alumnas/importar" className={buttonClass("secondary")}>
+          Importar Excel
+        </Link>
         <Link href="/admin/alumnas/nueva" className={buttonClass("primary")}>
           + Nueva alumna
         </Link>
@@ -54,7 +57,15 @@ export default async function AlumnasPage({ searchParams }: PageProps<"/admin/al
       <StudentFilters cat={cat} q={q} showInactive={showInactive} />
       <p className="mb-3 text-sm text-ink-3">
         {rows.length} {showInactive ? "dadas de baja" : "activas"}
-        {!showInactive && notActivated > 0 && ` · ${notActivated} todavía no entraron a la app`}
+        {!showInactive && notActivated > 0 && (
+          <>
+            {" "}
+            ·{" "}
+            <Link href="/admin/alumnas/invitaciones" className="text-ink underline underline-offset-2">
+              {notActivated} todavía no entraron a la app
+            </Link>
+          </>
+        )}
       </p>
       <Card>
         {rows.length === 0 ? (

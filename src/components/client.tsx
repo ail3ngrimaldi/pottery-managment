@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { buttonClass, cx } from "./ui";
 
@@ -12,6 +12,7 @@ export function SubmitButton({
   className,
   name,
   value,
+  pending: pendingProp,
 }: {
   children: ReactNode;
   pendingText?: string;
@@ -20,8 +21,10 @@ export function SubmitButton({
   className?: string;
   name?: string;
   value?: string;
+  pending?: boolean;
 }) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const pending = pendingProp ?? status.pending;
   return (
     <button type="submit" name={name} value={value} disabled={pending} className={buttonClass(variant, size, className)}>
       {pending ? (pendingText ?? "Guardando…") : children}
@@ -127,4 +130,16 @@ export function Segmented({
       ))}
     </div>
   );
+}
+
+/**
+ * onSubmit que llama a la acción sin que React vacíe el formulario
+ * (así, si hay un error, no se pierde lo que se escribió).
+ */
+export function keepValues(action: (fd: FormData) => void) {
+  return (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    startTransition(() => action(fd));
+  };
 }

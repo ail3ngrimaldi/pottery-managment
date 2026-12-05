@@ -4,19 +4,21 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node --env-file-if-exists=.env.local scripts/migrate.mts && next build",
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mts",
     "db:demo": "node --env-file-if-exists=.env.local scripts/demo.mts",
     "crear-admin": "node --env-file-if-exists=.env.local scripts/crear-admin.mts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "plantilla": "node scripts/plantilla.mts"
   },
   "dependencies": {
     "next": "16.5.0",
     "postgres": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "read-excel-file": "^9.3.22",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
@@ -27,6 +29,10 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "write-excel-file": "^4.1.3"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

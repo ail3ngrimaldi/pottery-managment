@@ -6,7 +6,7 @@ import { isLate, cuotaAmount } from "@/lib/fees";
 import { capitalize, monthLabel, shortDate } from "@/lib/dates";
 import { whatsappLink } from "@/lib/phone";
 import { Card, Field, Notice, StatusChip, buttonClass, cx, inputBase, inputClass } from "@/components/ui";
-import { CopyButton, Modal, Segmented, SubmitButton } from "@/components/client";
+import { CopyButton, Modal, Segmented, SubmitButton, keepValues } from "@/components/client";
 import {
   confirmPayment, deletePayment, registerCuota, registerOther, rejectPayment, type ActionResult,
 } from "./actions";
@@ -220,7 +220,7 @@ function RegisterForm({
   recargo: number;
   onDone: () => void;
 }) {
-  const [state, action] = useActionState(registerCuota, {});
+  const [state, action, pending] = useActionState(registerCuota, {});
   useCloseOnOk(state, onDone);
   const [paidOn, setPaidOn] = useState(today);
   const late = isLate(monthKey, dueDay, paidOn);
@@ -229,7 +229,7 @@ function RegisterForm({
   const amount = override ?? String(suggested);
 
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepValues(action)} className="space-y-4">
       <input type="hidden" name="studentId" value={row.id} />
       <input type="hidden" name="month" value={monthKey} />
       <p className="-mt-2 text-sm text-ink-2">
@@ -265,7 +265,9 @@ function RegisterForm({
         <input name="note" className={inputClass} placeholder="Ej: pagó la mitad, debe el resto" />
       </Field>
       {state.error && <Notice tone="bad">{state.error}</Notice>}
-      <SubmitButton className="w-full">Registrar pago</SubmitButton>
+      <SubmitButton pending={pending} className="w-full">
+        Registrar pago
+      </SubmitButton>
     </form>
   );
 }
@@ -405,10 +407,10 @@ export function OtherPaymentButton({ defaultAmount, today }: { defaultAmount: nu
 }
 
 function OtherForm({ defaultAmount, today, onDone }: { defaultAmount: number; today: string; onDone: () => void }) {
-  const [state, action] = useActionState(registerOther, {});
+  const [state, action, pending] = useActionState(registerOther, {});
   useCloseOnOk(state, onDone);
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepValues(action)} className="space-y-4">
       <Field label="¿Quién pagó?">
         <input name="payer" className={inputClass} required autoFocus />
       </Field>
@@ -444,7 +446,9 @@ function OtherForm({ defaultAmount, today, onDone }: { defaultAmount: number; to
         <input name="note" className={inputClass} />
       </Field>
       {state.error && <Notice tone="bad">{state.error}</Notice>}
-      <SubmitButton className="w-full">Registrar</SubmitButton>
+      <SubmitButton pending={pending} className="w-full">
+        Registrar
+      </SubmitButton>
     </form>
   );
 }

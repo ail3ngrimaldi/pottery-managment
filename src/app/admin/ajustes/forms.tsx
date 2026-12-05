@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { addAdmin, changePassword, saveCobro, saveDatos, savePlan, type FormState } from "./actions";
 import { Field, Notice, buttonClass, cx, inputClass } from "@/components/ui";
-import { CopyButton, Modal, Segmented, SubmitButton } from "@/components/client";
+import { CopyButton, Modal, Segmented, SubmitButton, keepValues } from "@/components/client";
 import { CATEGORY_LABEL, money, timesPerWeek } from "@/lib/format";
 import type { Plan } from "@/lib/data";
 import type { Settings } from "@/lib/settings";
@@ -16,9 +16,9 @@ function Status({ state, okText = "Guardado ✓" }: { state: FormState; okText?:
 }
 
 export function CobroForm({ s }: { s: Settings }) {
-  const [state, action] = useActionState(saveCobro, {});
+  const [state, action, pending] = useActionState(saveCobro, {});
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepValues(action)} className="space-y-4">
       <div className="grid grid-cols-3 gap-3">
         <Field label="Vence el día">
           <input name="vencimiento_dia" type="number" min={1} max={28} defaultValue={s.vencimientoDia} className={inputClass} />
@@ -31,15 +31,15 @@ export function CobroForm({ s }: { s: Settings }) {
         </Field>
       </div>
       <Status state={state} />
-      <SubmitButton size="sm">Guardar</SubmitButton>
+      <SubmitButton pending={pending} size="sm">Guardar</SubmitButton>
     </form>
   );
 }
 
 export function DatosForm({ s }: { s: Settings }) {
-  const [state, action] = useActionState(saveDatos, {});
+  const [state, action, pending] = useActionState(saveDatos, {});
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepValues(action)} className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Alias">
           <input name="transferencia_alias" defaultValue={s.transferenciaAlias} className={inputClass} />
@@ -55,7 +55,7 @@ export function DatosForm({ s }: { s: Settings }) {
         </Field>
       </div>
       <Status state={state} />
-      <SubmitButton size="sm">Guardar</SubmitButton>
+      <SubmitButton pending={pending} size="sm">Guardar</SubmitButton>
     </form>
   );
 }
@@ -93,13 +93,13 @@ export function PlansEditor({ plans }: { plans: Plan[] }) {
 }
 
 function PlanForm({ plan, onDone }: { plan: Plan | null; onDone: () => void }) {
-  const [state, action] = useActionState(async (p: FormState, f: FormData) => {
+  const [state, action, pending] = useActionState(async (p: FormState, f: FormData) => {
     const r = await savePlan(p, f);
     if (r.ok) onDone();
     return r;
   }, {});
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepValues(action)} className="space-y-4">
       {plan && <input type="hidden" name="id" value={plan.id} />}
       <Field label="Nombre">
         <input name="name" defaultValue={plan?.name} className={inputClass} placeholder="Ej: Adultos · 1 vez por semana" required />
@@ -128,7 +128,7 @@ function PlanForm({ plan, onDone }: { plan: Plan | null; onDone: () => void }) {
       )}
       <p className="text-[12px] text-ink-3">Cambiar el precio afecta las cuotas que todavía no se pagaron.</p>
       <Status state={state} />
-      <SubmitButton className="w-full">Guardar plan</SubmitButton>
+      <SubmitButton pending={pending} className="w-full">Guardar plan</SubmitButton>
     </form>
   );
 }

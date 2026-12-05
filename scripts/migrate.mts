@@ -22,5 +22,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
     await tx`insert into schema_migrations (name) values (${file})`;
   });
 }
+// Endurecimiento de permisos (RLS y API pública de Supabase), siempre
+await sql.unsafe(readFileSync(join(import.meta.dirname, "..", "db", "seguridad.sql"), "utf8"));
 console.log("Base de datos al día ✔");
 await sql.end();

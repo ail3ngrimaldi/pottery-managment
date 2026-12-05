@@ -18,19 +18,19 @@ const pass = await hashPassword("kirkira123");
 await sql`insert into accounts (role, name, phone, email, password_hash)
           values ('admin', 'Dueña Demo', '5491111111111', 'admin@demo.com', ${pass})`;
 
-const [pAd] = await sql`insert into plans (name, category, classes_per_week, price) values ('Adultos · 1 vez por semana', 'adultos', 1, 48000) returning id`;
-const [pAd2] = await sql`insert into plans (name, category, classes_per_week, price) values ('Adultos · 2 veces por semana', 'adultos', 2, 85000) returning id`;
-const [pTe] = await sql`insert into plans (name, category, classes_per_week, price) values ('Adolescentes · 1 vez por semana', 'adolescentes', 1, 42000) returning id`;
-const [pNi] = await sql`insert into plans (name, category, classes_per_week, price) values ('Niños · 1 vez por semana', 'ninos', 1, 38000) returning id`;
+const [pAd] = await sql`insert into plans (name, category, classes_per_week, price) values ('Adultos · 1 vez por semana', 'adultos', 1, 96000) returning id`;
+const [pAd2] = await sql`insert into plans (name, category, classes_per_week, price) values ('Adultos · 2 veces por semana', 'adultos', 2, 180000) returning id`;
+const [pTe] = await sql`insert into plans (name, category, classes_per_week, price) values ('Adolescentes · 1 vez por semana', 'adolescentes', 1, 96000) returning id`;
+const [pNi] = await sql`insert into plans (name, category, classes_per_week, price) values ('Niños · 1 vez por semana', 'ninos', 1, 84000) returning id`;
 
 const slotDefs: [string, number, string, string, number][] = [
   ["adultos", 1, "18:00", "20:00", 10], ["adultos", 2, "10:00", "12:00", 10], ["adultos", 2, "18:30", "20:30", 10],
   ["adultos", 3, "18:00", "20:00", 10], ["adultos", 4, "10:00", "12:00", 10], ["adultos", 4, "18:30", "20:30", 10],
   ["adultos", 5, "18:00", "20:00", 10], ["adultos", 6, "10:30", "12:30", 10],
-  ["ninos", 1, "17:00", "18:00", 8], ["ninos", 2, "17:00", "18:00", 8], ["ninos", 3, "17:00", "18:00", 8],
-  ["ninos", 4, "17:00", "18:00", 8], ["ninos", 5, "17:00", "18:00", 8], ["ninos", 6, "09:30", "10:30", 8],
-  ["ninos", 6, "14:00", "15:00", 8], ["ninos", 3, "15:30", "16:30", 8],
-  ["adolescentes", 5, "16:00", "17:30", 8],
+  ["ninos", 1, "17:00", "18:15", 8], ["ninos", 2, "17:00", "18:15", 8], ["ninos", 3, "17:00", "18:15", 8],
+  ["ninos", 4, "17:00", "18:15", 8], ["ninos", 5, "17:00", "18:15", 8], ["ninos", 6, "09:30", "10:45", 8],
+  ["ninos", 6, "14:00", "15:15", 8], ["ninos", 3, "15:30", "16:45", 8],
+  ["adolescentes", 5, "16:00", "18:00", 10],
 ];
 const slots: { id: string; category: string; capacity: number; n: number }[] = [];
 for (const [category, weekday, s, e, capacity] of slotDefs) {
@@ -118,14 +118,14 @@ for (let back = 6; back >= 0; back--) {
   for (let k = 0; k < 3 + Math.floor(rand() * 4); k++) {
     const d = 1 + Math.floor(rand() * (back === 0 ? Math.max(1, Number(today.slice(8)) - 1) : 27));
     await sql`insert into payments (payer_name, kind, amount, method, status, paid_on)
-      values (${`${pick(nombres)} ${pick(apellidos)}`}, 'clase_suelta', 15000, ${rand() < 0.5 ? "efectivo" : "transferencia"}, 'confirmado', ${`${month}-${String(d).padStart(2, "0")}`})`;
+      values (${`${pick(nombres)} ${pick(apellidos)}`}, 'clase_suelta', 30000, ${rand() < 0.5 ? "efectivo" : "transferencia"}, 'confirmado', ${`${month}-${String(d).padStart(2, "0")}`})`;
   }
 }
 
 await sql`update settings set value = 'kirkira.ceramica' where key = 'transferencia_alias'`;
 await sql`update settings set value = '0000003100012345678901' where key = 'transferencia_cbu'`;
 await sql`update settings set value = 'Kirkira Cerámica' where key = 'transferencia_titular'`;
-await sql`update settings set value = '15000' where key = 'precio_clase_suelta'`;
+await sql`update settings set value = '30000' where key = 'precio_clase_suelta'`;
 await sql`update settings set value = '5491144444444' where key = 'whatsapp_taller'`;
 
 console.log(`Demo cargada: ${ids.length} alumnas, ${slots.length} turnos.`);

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAccount } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
+import { sql } from "@/lib/db";
 import { whatsappLink } from "@/lib/phone";
 import { Wordmark } from "@/components/ui";
 import { LoginForm } from "./form";
@@ -10,6 +11,8 @@ export const metadata: Metadata = { title: "Ingresar" };
 
 export default async function LoginPage() {
   if (await getAccount()) redirect("/");
+  const [{ n: admins }] = await sql<{ n: number }[]>`select count(*)::int as n from accounts where role = 'admin'`;
+  if (admins === 0) redirect("/bienvenida");
   const s = await getSettings();
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">

@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { saveStudent, type StudentFormState } from "./actions";
 import { Card, Field, Notice, cx, inputClass } from "@/components/ui";
-import { Segmented, SubmitButton } from "@/components/client";
+import { Segmented, SubmitButton, keepValues } from "@/components/client";
 import { CATEGORY_LABEL, money, timesPerWeek, type Category } from "@/lib/format";
 import { slotLabel } from "@/lib/dates";
 import type { Plan, SlotWithCount } from "@/lib/data";
@@ -31,7 +31,7 @@ export function StudentForm({
   plans: Plan[];
   slots: SlotWithCount[];
 }) {
-  const [state, action] = useActionState<StudentFormState, FormData>(saveStudent, {});
+  const [state, action, pending] = useActionState<StudentFormState, FormData>(saveStudent, {});
   const [category, setCategory] = useState<Category>(initial.category);
   const [planId, setPlanId] = useState(initial.planId ?? "");
   const [picked, setPicked] = useState<string[]>(initial.slotIds);
@@ -42,7 +42,7 @@ export function StudentForm({
   const tooMany = plan && picked.length > plan.classes_per_week;
 
   return (
-    <form action={action} className="space-y-5">
+    <form onSubmit={keepValues(action)} className="space-y-5">
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
       <Card className="space-y-4 p-5">
         <Field label="Nombre y apellido">
@@ -155,7 +155,7 @@ export function StudentForm({
       </Card>
 
       {state.error && <Notice tone="bad">{state.error}</Notice>}
-      <SubmitButton className="w-full sm:w-auto sm:px-8">{initial.id ? "Guardar cambios" : "Crear alumna"}</SubmitButton>
+      <SubmitButton pending={pending} className="w-full sm:w-auto sm:px-8">{initial.id ? "Guardar cambios" : "Crear alumna"}</SubmitButton>
     </form>
   );
 }
