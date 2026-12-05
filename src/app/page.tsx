@@ -1,69 +1,301 @@
-import Image from "next/image";
+import { redirect } from "next/navigation";
+import { sql } from "@/lib/db";
+import { requireAccount } from "@/lib/auth";
+import { getSettings } from "@/lib/settings";
+import { cuotaAmount, isLate } from "@/lib/fees";
+import {
+  currentMonthKey, dueDate, monthLabel, shiftMonth, shortDate, slotLabel, slotRange, todayAR,
+} from "@/lib/dates";
+import { CATEGORY_LABEL, METHOD_LABEL, money } from "@/lib/format";
+import { whatsappLink } from "@/lib/phone";
+import { Card, Notice, StatusChip, Wordmark } from "@/components/ui";
+import { CopyButton } from "@/components/client";
+import { logout } from "./ingresar/actions";
+import { InformForm } from "./alumna/inform-form";
+import type { SlotRef } from "@/lib/data";
+import type { Category } from "@/lib/format";
 
-export default function Home() {
+type StudentInfo = {
+  id: string;
+  name: string;
+  category: Category;
+  plan_name: string | null;
+  price: number | null;
+  slots: SlotRef[];
+};
+
+type Pay = {
+  id: string;
+  student_id: string;
+  period: string;
+  amount: number;
+  method: "transferencia" | "efectivo";
+  status: "informado" | "confirmado" | "rechazado";
+  paid_on: string;
+  reject_reason: string | null;
+  receipt_mime: string | null;
+};
+
+export default async function Home() {
+  const acc = await requireAccount();
+  if (acc.role === "admin") redirect("/admin/pagos");
+
+  const [students, s] = await Promise.all([
+    sql<StudentInfo[]>`
+      select st.id, st.name, st.category, p.name as plan_name, p.price,
+        coalesce((select json_agg(json_build_object('id', sl.id, 'weekday', sl.weekday, 'start_time', sl.start_time, 'end_time', sl.end_time)
+                                  order by sl.weekday, sl.start_time)
+                  from enrollments e join slots sl on sl.id = e.slot_id where e.student_id = st.id), '[]'::json) as slots
+      from students st left join plans p on p.id = st.plan_id
+      where st.account_id = ${acc.id} and st.active
+      order by st.name`,
+    getSettings(),
+  ]);
+  const ids = students.map((x) => x.id);
+  const pays = ids.length
+    ? await sql<Pay[]>`
+        select id, student_id, to_char(period, 'YYYY-MM') as period, amount, method, status, paid_on, reject_reason, receipt_mime
+        from payments where kind = 'cuota' and student_id in ${sql(ids)}
+        order by period desc, created_at desc`
+    : [];
+
+  const today = todayAR();
+  const cur = currentMonthKey();
+  const dayOfMonth = Number(today.slice(8));
+  const multi = students.length > 1;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="flex flex-1 flex-col bg-paper">
+      <header className="border-b border-line">
+        <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-5">
+          <Wordmark />
+          <form action={logout}>
+            <button className="text-sm text-ink-2 hover:underline">Salir</button>
+          </form>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-lg flex-1 space-y-6 px-5 py-6">
+        <h1 className="font-display text-[28px] leading-tight">
+          {/^familia\b/i.test(acc.name) ? "¡Hola!" : `Hola, ${acc.name.split(" ")[0]}`} 👋
+        </h1>
+
+        {students.length === 0 && <Notice>Todavía no tenés alumnas asociadas a tu cuenta. Escribile al taller.</Notice>}
+
+        {students.map((st) => {
+          const mine = pays.filter((p) => p.student_id === st.id);
+          const valid = (m: string) => mine.find((p) => p.period === m && p.status !== "rechazado");
+          const rejected = (m: string) => mine.find((p) => p.period === m && p.status === "rechazado");
+          const curPay = valid(cur);
+          const prev = shiftMonth(cur, -1);
+          const prevOwed = !valid(prev) && mine.some((p) => p.period < prev && p.status === "confirmado") ? prev : null;
+          const showNext = !!curPay && dayOfMonth >= 20 && !valid(shiftMonth(cur, 1));
+          const history = mine.filter((p) => p.status !== "rechazado").slice(0, 6);
+
+          return (
+            <section key={st.id} className="space-y-3">
+              {multi && <h2 className="font-display text-xl">{st.name}</h2>}
+              <Card className="p-5">
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div>
+                    <div className="text-[13px] text-ink-3">{multi ? "Turno" : "Tu turno"}</div>
+                    {st.slots.length ? (
+                      st.slots.map((sl) => (
+                        <div key={sl.id} className="font-medium">
+                          {slotLabel(sl, true).split(" ")[0]} · {slotRange(sl)}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-ink-2">Sin turno fijo asignado</div>
+                    )}
+                  </div>
+                  <span className="rounded-full bg-paper-2 px-2.5 py-1 text-[12px] text-ink-2">{CATEGORY_LABEL[st.category]}</span>
+                </div>
+
+                <MonthStatus
+                  studentId={st.id}
+                  monthKey={cur}
+                  pay={curPay}
+                  rejected={rejected(cur)}
+                  price={st.price ?? 0}
+                  dueDay={s.vencimientoDia}
+                  recargo={s.recargoPorcentaje}
+                  today={today}
+                />
+                {prevOwed && (
+                  <div className="mt-5 border-t border-line pt-5">
+                    <MonthStatus
+                      studentId={st.id}
+                      monthKey={prevOwed}
+                      pay={undefined}
+                      rejected={rejected(prevOwed)}
+                      price={st.price ?? 0}
+                      dueDay={s.vencimientoDia}
+                      recargo={s.recargoPorcentaje}
+                      today={today}
+                    />
+                  </div>
+                )}
+                {showNext && (
+                  <div className="mt-5 border-t border-line pt-5">
+                    <p className="mb-3 text-sm text-ink-2">
+                      ¿Querés adelantar la cuota de {monthLabel(shiftMonth(cur, 1), false)}?
+                    </p>
+                    <InformForm
+                      studentId={st.id}
+                      monthKey={shiftMonth(cur, 1)}
+                      amount={st.price ?? 0}
+                      cta={`Subir comprobante de ${monthLabel(shiftMonth(cur, 1), false)}`}
+                    />
+                  </div>
+                )}
+              </Card>
+
+              {history.length > 0 && (
+                <details className="group rounded-2xl border border-line">
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 text-sm text-ink-2">
+                    Mis pagos
+                    <span className="transition-transform group-open:rotate-180">⌄</span>
+                  </summary>
+                  <ul className="divide-y divide-line border-t border-line">
+                    {history.map((p) => (
+                      <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                        <div>
+                          <div className="capitalize">{monthLabel(p.period)}</div>
+                          <div className="text-[13px] text-ink-3">
+                            {money(p.amount)} · {METHOD_LABEL[p.method]} · {shortDate(p.paid_on)}
+                          </div>
+                        </div>
+                        <StatusChip state={p.status === "confirmado" ? "pagado" : "verificar"} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </section>
+          );
+        })}
+
+        {(s.transferenciaAlias || s.transferenciaCbu) && (
+          <Card className="p-5">
+            <h2 className="mb-3 font-display text-xl">Datos para transferir</h2>
+            <dl className="space-y-3 text-sm">
+              {s.transferenciaAlias && (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <dt className="text-[13px] text-ink-3">Alias</dt>
+                    <dd className="truncate font-medium">{s.transferenciaAlias}</dd>
+                  </div>
+                  <CopyButton text={s.transferenciaAlias} />
+                </div>
+              )}
+              {s.transferenciaCbu && (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <dt className="text-[13px] text-ink-3">CBU / CVU</dt>
+                    <dd className="truncate font-medium tabular-nums">{s.transferenciaCbu}</dd>
+                  </div>
+                  <CopyButton text={s.transferenciaCbu} />
+                </div>
+              )}
+              {s.transferenciaTitular && (
+                <div>
+                  <dt className="text-[13px] text-ink-3">Titular</dt>
+                  <dd className="font-medium">{s.transferenciaTitular}</dd>
+                </div>
+              )}
+            </dl>
+            <p className="mt-4 text-[13px] text-ink-3">Si preferís pagar en efectivo, abonalo en el taller.</p>
+          </Card>
+        )}
+
+        <Card className="border-dashed p-5 text-sm text-ink-2">
+          <div className="font-medium text-ink">Muy pronto</div>
+          Vas a poder avisar si faltás y anotarte para recuperar en otro turno con lugar, desde acá.
+        </Card>
+
+        {s.whatsappTaller && (
+          <p className="pb-4 text-center text-[13px] text-ink-3">
+            ¿Dudas?{" "}
+            <a className="text-ink underline underline-offset-2" href={whatsappLink(s.whatsappTaller, "Hola! ")}>
+              Escribinos por WhatsApp
+            </a>
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        )}
       </main>
     </div>
   );
 }
+
+function MonthStatus({
+  studentId,
+  monthKey,
+  pay,
+  rejected,
+  price,
+  dueDay,
+  recargo,
+  today,
+}: {
+  studentId: string;
+  monthKey: string;
+  pay: Pay | undefined;
+  rejected: Pay | undefined;
+  price: number;
+  dueDay: number;
+  recargo: number;
+  today: string;
+}) {
+  const label = monthLabel(monthKey, false);
+  if (pay?.status === "confirmado")
+    return (
+      <div className="flex items-center gap-4 rounded-xl bg-ok-bg p-4 text-ok">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ok text-lg text-white">✓</span>
+        <div>
+          <div className="font-medium">Cuota de {label} pagada</div>
+          <div className="text-[13px] opacity-80">
+            {money(pay.amount)} · {METHOD_LABEL[pay.method]} · {shortDate(pay.paid_on)}
+          </div>
+        </div>
+      </div>
+    );
+  if (pay?.status === "informado")
+    return (
+      <div className="flex items-center gap-4 rounded-xl bg-warn-bg p-4 text-warn">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-warn text-lg text-white">◷</span>
+        <div>
+          <div className="font-medium">Cuota de {label}: en verificación</div>
+          <div className="text-[13px] opacity-80">
+            Informaste {money(pay.amount)} el {shortDate(pay.paid_on)}. El taller lo confirma en breve.
+          </div>
+        </div>
+      </div>
+    );
+
+  const late = isLate(monthKey, dueDay, today);
+  const amount = cuotaAmount(price, late, recargo);
+  return (
+    <div className="space-y-3">
+      <div className={`rounded-xl p-4 ${late ? "bg-bad-bg text-bad" : "bg-paper-2"}`}>
+        <div className="flex items-baseline justify-between gap-3">
+          <div className="font-medium">Cuota de {label}</div>
+          <div className="font-display text-2xl">{money(amount)}</div>
+        </div>
+        <div className={`text-[13px] ${late ? "" : "text-ink-2"}`}>
+          {late
+            ? `Venció el ${shortDate(dueDate(monthKey, dueDay))}${recargo > 0 ? ` · incluye ${recargo}% de recargo` : ""}`
+            : `Pagá hasta el ${shortDate(dueDate(monthKey, dueDay))} sin recargo${recargo > 0 ? ` (después: ${money(cuotaAmount(price, true, recargo))})` : ""}`}
+        </div>
+      </div>
+      {rejected && (
+        <Notice tone="bad">
+          El taller no pudo verificar tu comprobante{rejected.reject_reason ? `: “${rejected.reject_reason}”` : "."} Podés subirlo de
+          nuevo.
+        </Notice>
+      )}
+      <InformForm studentId={studentId} monthKey={monthKey} amount={amount} />
+    </div>
+  );
+}
+
+export const metadata = { title: { absolute: "kirkira" } };

@@ -1,26 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --paper: #ffffff;
+  --paper-2: #f6f5f3;
+  --ink: #141414;
+  --ink-2: #5f5f5c;
+  --ink-3: #8f8e8a;
+  --line: #e6e4e0;
+  --line-2: #d3d0cb;
+
+  /* estados (siempre acompañados de texto) */
+  --ok: #23704a;
+  --ok-bg: #e9f4ee;
+  --warn: #9a6200;
+  --warn-bg: #fbf2df;
+  --bad: #b42318;
+  --bad-bg: #fcecea;
+
+  /* series del gráfico — validadas (CVD/contraste) */
+  --series-transfer: #2a5aa0;
+  --series-cash: #c8693f;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --color-transfer: var(--series-transfer);
+  --color-cash: var(--series-cash);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+dialog::backdrop {
+  background: rgb(20 20 20 / 0.45);
+}
+
+dialog[open] {
+  animation: pop 0.16s ease-out;
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+input, select, textarea {
+  font-size: 16px; /* evita el zoom automático en iPhone */
 }

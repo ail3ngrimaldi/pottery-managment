@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getSlots, type SlotWithCount } from "@/lib/data";
+import { WEEKDAYS, slotRange } from "@/lib/dates";
+import { CATEGORY_LABEL } from "@/lib/format";
+import { Card, PageTitle, cx } from "@/components/ui";
+import { NewSlotButton } from "./new-slot";
+
+export const metadata: Metadata = { title: "Turnos" };
+
+function Occupancy({ s }: { s: SlotWithCount }) {
+  const free = s.capacity - s.enrolled;
+  return (
+    <div>
+      <div className="flex gap-[2px]" aria-hidden>
+        {Array.from({ length: s.capacity }, (_, i) => (
+          <span key={i} className={cx("h-2 flex-1 rounded-[2px]", i < s.enrolled ? "bg-ink" : "bg-line")} />
+        ))}
+      </div>
+      <div className="mt-1.5 flex justify-between text-[12px]">
+        <span className="text-ink-2">
+          {s.enrolled}/{s.capacity}
+        </span>
+        <span className={free === 0 ? "font-medium text-ink" : "text-ink-3"}>
+          {free === 0 ? "Completo" : `${free} libre${free === 1 ? "" : "s"}`}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export default async function TurnosPage() {
+  const slots = await getSlots();
+  const active = slots.filter((s) => s.active);
+  const inactive = slots.filter((s) => !s.active);
+  const days = [1, 2, 3, 4, 5, 6, 7].filter((d) => active.some((s) => s.weekday === d));
+
+  const totals = (["adultos", "adolescentes", "ninos"] as const).map((c) => {
+    const xs = active.filter((s) => s.category === c);
+    return { c, n: xs.length, enrolled: xs.reduce((a, s) => a + s.enrolled, 0), cap: xs.reduce((a, s) => a + s.capacity, 0) };
+  });
+
+  return (
+    <>
+      <PageTitle title="Turnos">
+        <NewSlotButton />
+      </PageTitle>
+
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        {totals.map((t) => (
+          <Card key={t.c} className="p-4">
+            <div className="text-[13px] text-ink-2">
+              {CATEGORY_LABEL[t.c]} · {t.n} turno{t.n === 1 ? "" : "s"}
+            </div>
+            <div className="mt-1 font-display text-[26px] leading-none">
+              {t.cap - t.enrolled}{" "}
+              <span className="text-base text-ink-3">
+                {t.cap - t.enrolled === 1 ? "lugar libre" : "lugares libres"} de {t.cap}
+              </span>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      {slots.length === 0 ? (
+        <Card className="p-10 text-center text-sm text-ink-3">Todavía no hay turnos. Creá el primero.</Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+          {days.map((d) => (
+            <div key={d}>
+              <h2 className="mb-2 text-sm font-medium uppercase tracking-[0.12em] text-ink-2">{WEEKDAYS[d]}</h2>
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
+                {active
+                  .filter((s) => s.weekday === d)
+                  .map((s) => (
+                    <Link key={s.id} href={`/admin/turnos/${s.id}`} className="block rounded-2xl border border-line p-3 transition-colors hover:border-ink-3">
+                      <div className="font-medium">{slotRange(s)}</div>
+                      <div className="mb-2.5 text-[12px] text-ink-3">{CATEGORY_LABEL[s.category]}</div>
+                      <Occupancy s={s} />
+                    </Link>
+                  ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {inactive.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-2 text-sm text-ink-3">Turnos desactivados</h2>
+          <div className="flex flex-wrap gap-2">
+            {inactive.map((s) => (
+              <Link key={s.id} href={`/admin/turnos/${s.id}`} className="rounded-full border border-dashed border-line-2 px-3 py-1 text-sm text-ink-3">
+                {WEEKDAYS[s.weekday]} {slotRange(s)} · {CATEGORY_LABEL[s.category]}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <p className="mt-8 text-[13px] text-ink-3">
+        La ocupación muestra las alumnas con turno fijo. En la próxima etapa vas a ver además las faltas avisadas y las
+        recuperaciones de cada clase.
+      </p>
+    </>
+  );
+}
