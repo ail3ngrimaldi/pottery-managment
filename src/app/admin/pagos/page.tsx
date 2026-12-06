@@ -9,6 +9,7 @@ import {
 import { METHOD_LABEL, money } from "@/lib/format";
 import { appUrl } from "@/lib/auth";
 import { Card, PageTitle, buttonClass } from "@/components/ui";
+import { PrimerosPasos } from "../primeros-pasos";
 import { SplitBar } from "@/components/charts";
 import { PaymentsList, OtherPaymentButton, OtherPaymentRow } from "./list";
 import type { RowVM } from "./types";
@@ -107,6 +108,8 @@ export default async function PagosPage({ searchParams }: PageProps<"/admin/pago
           </Link>
         )}
       </PageTitle>
+
+      <PrimerosPasos />
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className="p-4">

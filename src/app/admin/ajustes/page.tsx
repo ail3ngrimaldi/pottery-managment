@@ -12,9 +12,9 @@ import { appUrl } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
-function Section({ title, desc, children }: { title: string; desc?: string; children: ReactNode }) {
+function Section({ title, desc, children, id }: { title: string; desc?: string; children: ReactNode; id?: string }) {
   return (
-    <Card className="p-5">
+    <Card className="scroll-mt-20 p-5" id={id}>
       <h2 className="font-display text-xl">{title}</h2>
       {desc && <p className="mb-4 mt-0.5 text-[13px] text-ink-3">{desc}</p>}
       {!desc && <div className="mb-4" />}
@@ -45,10 +45,11 @@ export default async function AjustesPage() {
       >
         <ReglasForm s={s} />
       </Section>
-      <Section title="Datos para transferir" desc="Las alumnas los ven en la app con un botón para copiarlos.">
+      <Section id="transferencia" title="Datos para transferir" desc="Las alumnas los ven en la app con un botón para copiarlos.">
         <DatosForm s={s} />
       </Section>
       <Section
+        id="acceso"
         title="Acceso de las alumnas"
         desc="La primera vez, cada alumna crea su contraseña sola con su teléfono y este código. Mandá el mensaje una vez por la lista de difusión. Si alguna se olvida la contraseña, le generás un link desde su ficha."
       >
@@ -79,6 +80,7 @@ export default async function AjustesPage() {
       </Section>
       {process.env.DISABLE_DEMO !== "1" && (
         <Section
+          id="demo"
           title="Datos de demostración"
           desc="Para mostrar la app: carga 130 alumnas ficticias con turnos, pagos, faltas y recuperaciones. Las cuentas de administradoras se conservan."
         >

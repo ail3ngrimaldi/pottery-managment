@@ -17,6 +17,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           <AdminNav />
           <form action={logout} className="flex items-center gap-3">
             <span className="hidden text-sm text-white/50 lg:inline">{acc.name}</span>
+            <Link href="/admin/ayuda" className="text-sm text-white/75 hover:text-white hover:underline" aria-label="Guía rápida">
+              Ayuda
+            </Link>
             <button className="text-sm text-white/75 underline-offset-2 hover:text-white hover:underline">Salir</button>
           </form>
         </div>

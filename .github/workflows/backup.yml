@@ -1,0 +1,55 @@
+# Copia de seguridad diaria de la base de datos, cifrada.
+# Necesita dos secretos en GitHub (Settings › Secrets and variables › Actions):
+#   BACKUP_DATABASE_URL  → la dirección de la base en modo "Session pooler" (puerto 5432)
+#   BACKUP_PASSPHRASE    → una contraseña larga para cifrar la copia (guardala en un lugar seguro)
+# Las copias quedan 30 días en la pestaña Actions de GitHub. Cómo restaurar: ver README.
+name: Copia de seguridad
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # todos los días, 3:17 de la madrugada en Argentina
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Revisar configuración
+        id: check
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
+            echo "Faltan los secretos BACKUP_DATABASE_URL y/o BACKUP_PASSPHRASE: no se hace copia."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Instalar pg_dump 17
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Copiar y cifrar
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          FILE="kirkira-$(date -u +%Y-%m-%d).sql.gz.gpg"
+          /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" --no-owner --no-privileges --schema=public \
+            | gzip -9 \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$PASSPHRASE" -o "$FILE"
+          ls -lh "$FILE"
+          echo "FILE=$FILE" >> "$GITHUB_ENV"
+
+      - name: Guardar la copia
+        if: steps.check.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.FILE }}
+          path: ${{ env.FILE }}
+          retention-days: 30

@@ -41,14 +41,43 @@ const uid = (): string => randomUUID();
 
 export type DemoSummary = { students: number; slots: number; payments: number };
 
-/** Borra alumnas, turnos, pagos y clases. Conserva las cuentas de administradoras. */
-export async function clearData(sql: Sql) {
+/** Datos de transferencia de la demo: claramente falsos, para que nadie transfiera a una cuenta real ajena. */
+const DEMO_SETTINGS: Record<string, string> = {
+  transferencia_alias: "alias.de.prueba",
+  transferencia_cbu: "0000000000000000000000",
+  transferencia_titular: "Datos de prueba",
+  whatsapp_taller: "5491100000000",
+};
+/** Valores que usaba la primera versión de la demo */
+const LEGACY_DEMO_SETTINGS: [string, string][] = [
+  ["transferencia_alias", "kirkira.ceramica"],
+  ["transferencia_cbu", "0000003100012345678901"],
+  ["transferencia_titular", "Kirkira Cerámica"],
+  ["whatsapp_taller", "5491144444444"],
+];
+const DEMO_ADMIN_PHONE = "5491111111111";
+
+/**
+ * Borra alumnas, turnos, pagos y clases. Conserva las cuentas de administradoras,
+ * salvo la "Dueña Demo" (contraseña conocida), que se borra si no es la que está usando la app.
+ * También borra los datos de transferencia de prueba.
+ */
+export async function clearData(sql: Sql, opts: { keepAccountId?: string } = {}) {
   await sql`truncate plans, students, slots, enrollments, payments, access_links, login_attempts,
                      closures, absences, makeups cascade`;
+  // Vuelven los planes con los precios del taller
+  await sql`insert into plans (name, category, classes_per_week, price) values
+    ('Adultos · 1 vez por semana', 'adultos', 1, 96000),
+    ('Adolescentes · 1 vez por semana', 'adolescentes', 1, 96000),
+    ('Niños · 1 vez por semana', 'ninos', 1, 84000)`;
   await sql`delete from accounts where role <> 'admin'`;
+  await sql`delete from accounts where role = 'admin' and (phone = ${DEMO_ADMIN_PHONE} or email = 'admin@demo.com')
+            and id <> ${opts.keepAccountId ?? "00000000-0000-0000-0000-000000000000"}`;
+  for (const [key, value] of [...Object.entries(DEMO_SETTINGS), ...LEGACY_DEMO_SETTINGS])
+    await sql`update settings set value = '' where key = ${key} and value = ${value}`;
 }
 
-export async function loadDemo(sql: Sql): Promise<DemoSummary> {
+export async function loadDemo(sql: Sql, opts: { keepAccountId?: string } = {}): Promise<DemoSummary> {
   // Generador pseudoaleatorio reproducible (mulberry32)
   let seed = 20261;
   const rand = () => {
@@ -79,11 +108,12 @@ export async function loadDemo(sql: Sql): Promise<DemoSummary> {
   const kidName = deck(KID_NAMES);
   const surname = deck(SURNAMES);
 
-  await clearData(sql);
+  await clearData(sql, { keepAccountId: opts.keepAccountId });
+  await sql`delete from plans`; // la demo usa sus propios planes
 
   const pass = await hashPassword("kirkira123");
   await sql`insert into accounts (role, name, phone, email, password_hash)
-            values ('admin', 'Dueña Demo', '5491111111111', 'admin@demo.com', ${pass})
+            values ('admin', 'Dueña Demo', ${DEMO_ADMIN_PHONE}, 'admin@demo.com', ${pass})
             on conflict do nothing`;
 
   const plan = (name: string, category: string, cpw: number, price: number) => ({
@@ -310,10 +340,7 @@ export async function loadDemo(sql: Sql): Promise<DemoSummary> {
   const setIfEmpty = (key: string, value: string) =>
     sql`insert into settings (key, value) values (${key}, ${value})
         on conflict (key) do update set value = excluded.value where settings.value = ''`;
-  await setIfEmpty("transferencia_alias", "kirkira.ceramica");
-  await setIfEmpty("transferencia_cbu", "0000003100012345678901");
-  await setIfEmpty("transferencia_titular", "Kirkira Cerámica");
-  await setIfEmpty("whatsapp_taller", "5491144444444");
+  for (const [key, value] of Object.entries(DEMO_SETTINGS)) await setIfEmpty(key, value);
 
   return { students: students.length, slots: slots.length, payments: payments.length };
 }

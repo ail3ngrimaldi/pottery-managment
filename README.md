@@ -115,18 +115,43 @@ Se necesitan dos servicios: **Supabase** (la base de datos) y **Vercel** (la pá
 6. Opcional: en *Settings › Domains* se puede poner un dominio propio. Si se cambia el dominio, agregar
    `APP_URL` con la dirección nueva (se usa en los links que se mandan por WhatsApp).
 
-### 3. Cargar los datos
-*Ajustes* (precios, vencimiento, recargo, alias/CBU, WhatsApp, otras dueñas) › *Alumnas › Importar Excel* ›
-*Alumnas › Invitaciones* para mandar a cada alumna su link de acceso.
+### 3. Pasar a uso real
+1. Si se cargó la demo: *Ajustes › Datos de demostración › Vaciar todo*. Esto borra las alumnas, los pagos y
+   los datos de transferencia de prueba, y también la cuenta "Dueña Demo", que tiene una contraseña conocida.
+   Los planes vuelven a los precios del taller.
+2. En Vercel, agregá la variable `DISABLE_DEMO=1` y hacé *Redeploy*: la sección de demo desaparece.
+3. Las dueñas siguen la lista **Primeros pasos** que aparece en *Pagos*: datos para transferir, WhatsApp,
+   horarios, Excel y mensaje de acceso para la difusión. En el menú, **Ayuda** tiene una guía rápida.
+
+### 4. Copias de seguridad (gratis, todos los días)
+El repositorio tiene una tarea automática (`.github/workflows/backup.yml`) que todas las noches copia la base,
+la cifra y la guarda 30 días en GitHub (pestaña *Actions*). Además, la consulta diaria evita que Supabase
+pause el proyecto por inactividad, por ejemplo en vacaciones. Para activarla, en GitHub entrá a
+*Settings › Secrets and variables › Actions › New repository secret* y cargá dos secretos:
+- `BACKUP_DATABASE_URL`: en Supabase, *Connect*, elegí **Session pooler** (puerto **5432**), con la contraseña
+  puesta.
+- `BACKUP_PASSPHRASE`: una contraseña larga inventada. **Guardala en un lugar seguro**: sin ella la copia no
+  se puede abrir.
+
+Para probarla: *Actions › Copia de seguridad › Run workflow*. GitHub desactiva las tareas programadas si el
+repositorio pasa 60 días sin cambios; en ese caso se reactivan desde la misma pantalla.
+
+**Restaurar** (en una base nueva y vacía, por ejemplo un proyecto nuevo de Supabase):
+```bash
+gpg -d kirkira-AAAA-MM-DD.sql.gz.gpg | gunzip | psql "DIRECCION_DE_LA_BASE_NUEVA"
+```
+Después se cambia `DATABASE_URL` en Vercel por la base nueva y se hace *Redeploy*.
 
 ### Seguridad
 - La base solo se usa desde el servidor de la app. Las tablas tienen **RLS activado** y sin permisos para los
   roles públicos de Supabase (`anon`/`authenticated`), así que la API automática de Supabase no expone nada.
 - Contraseñas con *scrypt*; sesiones en cookie `httpOnly`; los comprobantes solo los ven las dueñas y la
-  propia alumna.
-- Supabase cifra los datos en disco y en tránsito. **En el plan gratis no hay backups automáticos.** Conviene
-  pasar al plan Pro cuando se use en serio, o exportar los datos periódicamente.
-- Supabase pausa los proyectos gratuitos que pasan una semana sin uso. Se reactivan desde su panel.
+  propia alumna. Límite de intentos en el ingreso y en "primera vez".
+- Encabezados de seguridad: la app no se puede embeber en otros sitios y se fuerza HTTPS.
+- Supabase cifra los datos en disco y en tránsito. El plan gratis no tiene backups automáticos: por eso existe
+  la copia diaria de arriba.
+- **El repositorio es público**: no tiene datos ni contraseñas, pero conviene pasarlo a privado
+  (*Settings › General › Danger Zone › Change visibility*). Vercel sigue funcionando igual.
 
 ## Importar alumnas desde Excel
 
