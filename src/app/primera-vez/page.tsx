@@ -3,16 +3,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
+import { getBrand } from "@/lib/brand";
 import { whatsappLink } from "@/lib/phone";
-import { LogoBadge } from "@/components/ui";
+import { LogoBadge } from "@/components/brand";
 import { FirstTimeForm } from "./form";
 
 export const metadata: Metadata = { title: "Primera vez" };
 
 export default async function FirstTimePage() {
   if (await getAccount()) redirect("/");
-  const s = await getSettings();
-  const wa = s.whatsappTaller ? whatsappLink(s.whatsappTaller, "Hola! Necesito un link nuevo para entrar a la app de Kirkira.") : null;
+  const [s, brand] = await Promise.all([getSettings(), getBrand()]);
+  const wa = s.whatsappTaller ? whatsappLink(s.whatsappTaller, `Hola! Necesito un link nuevo para entrar a la app de ${brand.nombre}.`) : null;
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">
       <div className="mb-8 text-center">

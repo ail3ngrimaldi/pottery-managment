@@ -5,6 +5,7 @@ import { generateLink, type LinkState } from "./actions";
 import { Notice, buttonClass } from "@/components/ui";
 import { CopyButton, SubmitButton } from "@/components/client";
 import { whatsappLink } from "@/lib/phone";
+import { useBrand } from "@/components/brand";
 
 export function AccessLink({
   accountId,
@@ -18,10 +19,11 @@ export function AccessLink({
   activated: boolean;
 }) {
   const [state, action] = useActionState<LinkState, FormData>(generateLink, {});
+  const { nombre } = useBrand();
   if (state.url) {
     const msg = activated
-      ? `¡Hola ${firstName}! Te paso el link para elegir una contraseña nueva en la app de Kirkira: ${state.url}`
-      : `¡Hola ${firstName}! 🌿 Desde ahora podés ver tus cuotas y tu turno en la app de Kirkira. Entrá a este link para crear tu contraseña: ${state.url}`;
+      ? `¡Hola ${firstName}! Te paso el link para elegir una contraseña nueva en la app de ${nombre}: ${state.url}`
+      : `¡Hola ${firstName}! 🌿 Desde ahora podés ver tus cuotas y tu turno en la app de ${nombre}. Entrá a este link para crear tu contraseña: ${state.url}`;
     return (
       <div className="space-y-3">
         <div className="break-all rounded-xl bg-paper-2 px-3 py-2 font-mono text-[12px] text-ink-2">{state.url}</div>

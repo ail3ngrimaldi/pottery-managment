@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
+import { DEMO_BLOCKED, isPublicDemo } from "@/lib/demo-mode";
 import { requireAccount } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { isLate } from "@/lib/fees";
@@ -15,6 +16,7 @@ const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/h
 /** La alumna informa una transferencia subiendo el comprobante. */
 export async function informTransfer(_p: InformState, form: FormData): Promise<InformState> {
   const acc = await requireAccount();
+  if (isPublicDemo()) return { error: DEMO_BLOCKED };
   const studentId = String(form.get("studentId") ?? "");
   const monthKey = String(form.get("month") ?? "");
   const amount = Math.round(Number(String(form.get("amount") ?? "").replace(/[.\s$]/g, "")));

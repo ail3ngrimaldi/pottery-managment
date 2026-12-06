@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getMonthRows, getOtherPayments } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
+import { getBrand } from "@/lib/brand";
 import { cuotaAmount, isLate } from "@/lib/fees";
 import {
   capitalize, currentMonthKey, dueDate, monthKeyToPeriod, monthLabel, shiftMonth, shortDate, slotLabel, todayAR,
@@ -20,11 +21,12 @@ export default async function PagosPage({ searchParams }: PageProps<"/admin/pago
   const sp = await searchParams;
   const monthKey = monthKeyToPeriod(String(sp.mes ?? "")) ? String(sp.mes) : currentMonthKey();
   const period = `${monthKey}-01`;
-  const [rows, others, s, url] = await Promise.all([
+  const [rows, others, s, url, brand] = await Promise.all([
     getMonthRows(period),
     getOtherPayments(period),
     getSettings(),
     appUrl(),
+    getBrand(),
   ]);
 
   const today = todayAR();
@@ -78,7 +80,7 @@ export default async function PagosPage({ searchParams }: PageProps<"/admin/pago
 
   const reminderText = (r: RowVM) =>
     [
-      `¡Hola! Te escribimos de Kirkira 🌿`,
+      `¡Hola! Te escribimos de ${brand.nombre} 🌿`,
       late
         ? `La cuota de ${monthLabel(monthKey, false)} de ${r.name} venció el ${shortDate(dueDate(monthKey, s.vencimientoDia))}. El valor con recargo es ${money(r.expected)}.`
         : `Te recordamos que la cuota de ${monthLabel(monthKey, false)} de ${r.name} vence el ${shortDate(dueDate(monthKey, s.vencimientoDia))}. El valor es ${money(r.expected)}.`,

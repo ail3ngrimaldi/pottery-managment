@@ -5,6 +5,7 @@ import { sql } from "@/lib/db";
 import { createSession, destroySession } from "@/lib/auth";
 import { verifyPassword } from "@/lib/password";
 import { normalizePhone } from "@/lib/phone";
+import { DEMO_PHONES, isPublicDemo } from "@/lib/demo-mode";
 
 export type LoginState = { error?: string; ident?: string };
 
@@ -43,4 +44,14 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
 export async function logout() {
   await destroySession();
   redirect("/ingresar");
+}
+
+/** Demo pública: entra directo como la dueña o la alumna de prueba. */
+export async function demoLogin(form: FormData) {
+  if (!isPublicDemo()) redirect("/ingresar");
+  const as = form.get("as") === "admin" ? "admin" : "alumna";
+  const [acc] = await sql<{ id: string }[]>`select id from accounts where phone = ${DEMO_PHONES[as]}`;
+  if (!acc) redirect("/ingresar?demo=vacia");
+  await createSession(acc.id);
+  redirect(as === "admin" ? "/admin" : "/");
 }

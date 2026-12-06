@@ -4,36 +4,6 @@ export function cx(...xs: (string | false | null | undefined)[]) {
   return xs.filter(Boolean).join(" ");
 }
 
-/** Logo: "kirkira." en serif con "taller" chiquito arriba, como el del taller */
-export function Wordmark({ className, taller = true, size }: { className?: string; taller?: boolean; size?: number }) {
-  return (
-    <span
-      className={cx("relative inline-block font-serif leading-none tracking-[0.01em]", !size && "text-[24px]", className)}
-      style={size ? { fontSize: size } : undefined}
-      aria-label="kirkira taller"
-    >
-      {taller && (
-        <span aria-hidden className="absolute -top-[0.42em] right-[0.32em] font-display text-[0.24em] font-medium uppercase tracking-[0.25em]">
-          taller
-        </span>
-      )}
-      kirkira.
-    </span>
-  );
-}
-
-/** El logo dentro del círculo negro (como el avatar de Instagram) */
-export function LogoBadge({ size = 128 }: { size?: number }) {
-  return (
-    <span
-      className="inline-grid place-items-center rounded-full bg-charcoal text-[#f3f1ec]"
-      style={{ width: size, height: size }}
-    >
-      <Wordmark size={Math.round(size * 0.21)} />
-    </span>
-  );
-}
-
 export const btn = {
   base: "inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none select-none",
   size: "h-10 px-4",

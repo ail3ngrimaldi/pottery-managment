@@ -21,10 +21,12 @@ export async function setupFirstAdmin(_p: SetupState, form: FormData): Promise<S
   if (expected.length < 8) return { error: "Falta configurar SETUP_CODE (mínimo 8 caracteres) en Vercel." };
   if (!sameCode(String(form.get("code") ?? ""), expected)) return { error: "El código de configuración no es correcto." };
 
+  const taller = String(form.get("taller") ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 40);
   const name = String(form.get("name") ?? "").trim();
   const phone = normalizePhone(String(form.get("phone") ?? ""));
   const email = String(form.get("email") ?? "").trim().toLowerCase() || null;
   const password = String(form.get("password") ?? "");
+  if (!taller) return { error: "Falta el nombre del taller." };
   if (!name) return { error: "Falta tu nombre." };
   if (!phone) return { error: "Revisá el teléfono (con característica, ej. 11 2345 6789)." };
   if (password.length < 8) return { error: "La contraseña tiene que tener al menos 8 caracteres." };
@@ -37,9 +39,12 @@ export async function setupFirstAdmin(_p: SetupState, form: FormData): Promise<S
     const [row] = await tx<{ id: string }[]>`
       insert into accounts (role, name, phone, email, password_hash) values ('admin', ${name}, ${phone}, ${email}, ${hash})
       returning id`;
+    await tx`
+      insert into settings (key, value) values ('taller_nombre', ${taller})
+      on conflict (key) do update set value = excluded.value`;
     return row.id;
   });
   if (!id) redirect("/ingresar");
   await createSession(id);
-  redirect("/admin/ajustes");
+  redirect("/admin/ajustes#marca");
 }

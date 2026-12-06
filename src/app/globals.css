@@ -11,7 +11,8 @@
   --ink-3: #8c8981;
   --line: #e3dfd7;
   --line-2: #cdc8bd;
-  --charcoal: #161616;
+  --charcoal: #161616; /* color de la marca (se cambia en Ajustes) */
+  --on-brand: #f3f1ec; /* texto sobre el color de la marca */
 
   /* estados (siempre acompañados de texto) */
   --ok: #23704a;
@@ -40,6 +41,7 @@
 @theme inline {
   --color-bg: var(--bg);
   --color-charcoal: var(--charcoal);
+  --color-on-brand: var(--on-brand);
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
   --color-ink: var(--ink);

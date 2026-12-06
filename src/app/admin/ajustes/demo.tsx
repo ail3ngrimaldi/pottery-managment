@@ -35,7 +35,7 @@ export function DemoTools() {
       {state.ok && mode === "cargar" && (
         <p className="text-[13px] text-ink-2">
           Para ver la app como alumna, entrá desde otro navegador con el teléfono <strong>11 2222 2222</strong> (o 11 3333 3333,
-          una familia con dos nenas) y la contraseña <strong>kirkira123</strong>.
+          una familia con dos nenas) y la contraseña <strong>demo1234</strong>.
         </p>
       )}
       <div className="flex flex-wrap gap-2">

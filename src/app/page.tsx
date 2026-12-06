@@ -9,7 +9,8 @@ import {
 import { CATEGORY_LABEL, METHOD_LABEL, money } from "@/lib/format";
 import { whatsappLink } from "@/lib/phone";
 import Link from "next/link";
-import { Card, Notice, StatusChip, Wordmark, buttonClass } from "@/components/ui";
+import { Card, Notice, StatusChip, buttonClass } from "@/components/ui";
+import { Wordmark } from "@/components/brand";
 import type { AgendaItem, Credit } from "@/lib/classes";
 import type { Settings } from "@/lib/settings";
 import { CopyButton } from "@/components/client";
@@ -83,11 +84,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="bg-charcoal text-[#f3f1ec]">
+      <header className="bg-charcoal text-on-brand">
         <div className="mx-auto flex h-16 max-w-lg items-center justify-between px-5">
           <Wordmark size={24} />
           <form action={logout}>
-            <button className="text-sm text-white/75 hover:text-white hover:underline">Salir</button>
+            <button className="text-sm text-on-brand/75 hover:text-on-brand hover:underline">Salir</button>
           </form>
         </div>
       </header>
@@ -393,4 +394,3 @@ function MonthStatus({
   );
 }
 
-export const metadata = { title: { absolute: "kirkira" } };

@@ -8,6 +8,7 @@ import { Card, PageTitle } from "@/components/ui";
 import { AccesoForm, AddAdminForm, CobroForm, DatosForm, PasswordForm, PlansEditor, ReglasForm } from "./forms";
 import { DemoTools } from "./demo";
 import { PayLink } from "./pay-link";
+import { LogoForm, MarcaForm } from "./marca";
 import { appUrl } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Ajustes" };
@@ -33,6 +34,12 @@ export default async function AjustesPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <PageTitle title="Ajustes" />
+      <Section id="marca" title="Marca del taller" desc="Nombre, logo y color que ven las alumnas en la app.">
+        <MarcaForm />
+        <div className="mt-5">
+          <LogoForm />
+        </div>
+      </Section>
       <Section title="Planes y cuotas" desc="El precio de cada plan es el valor de la cuota mensual.">
         <PlansEditor plans={plans} />
       </Section>

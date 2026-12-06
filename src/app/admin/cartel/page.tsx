@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
 import { appUrl } from "@/lib/auth";
-import { LogoBadge } from "@/components/ui";
+import { LogoBadge } from "@/components/brand";
 import { PrintButton } from "./print-button";
 
 export const metadata: Metadata = { title: "Cartel para pagar" };

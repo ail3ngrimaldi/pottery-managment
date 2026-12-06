@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useBrand } from "@/components/brand";
 import { addAdmin, changePassword, saveCobro, saveCodigo, saveDatos, savePlan, saveReglas, type FormState } from "./actions";
 import { Field, Notice, buttonClass, cx, inputClass } from "@/components/ui";
 import { CopyButton, Modal, Segmented, SubmitButton, keepValues } from "@/components/client";
@@ -64,8 +65,9 @@ export function ReglasForm({ s }: { s: Settings }) {
 }
 
 export function AccesoForm({ s, url }: { s: Settings; url: string }) {
+  const { nombre } = useBrand();
   const [state, action, pending] = useActionState(saveCodigo, {});
-  const msg = `¡Hola! 🌿 Ya pueden usar la app del taller para ver si pagaron la cuota, avisar si faltan y recuperar clases.\n\n1. Entrá a ${url}/primera-vez\n2. Poné tu teléfono (el que tiene el taller)\n3. Código del taller: ${s.codigoTaller}\n4. Elegí tu contraseña ¡y listo!`;
+  const msg = `¡Hola! 🌿 Ya pueden usar la app de ${nombre} para ver si pagaron la cuota, avisar si faltan y recuperar clases.\n\n1. Entrá a ${url}/primera-vez\n2. Poné tu teléfono (el que tiene el taller)\n3. Código del taller: ${s.codigoTaller}\n4. Elegí tu contraseña ¡y listo!`;
   return (
     <div className="space-y-4">
       <form onSubmit={keepValues(action)} className="flex flex-wrap items-end gap-3">
@@ -205,8 +207,9 @@ export function PasswordForm() {
 
 export function AddAdminForm() {
   const [state, action] = useActionState(addAdmin, {});
+  const { nombre } = useBrand();
   if (state.url) {
-    const msg = `¡Hola! Te sumé como administradora en la app de Kirkira. Entrá a este link para crear tu contraseña: ${state.url}`;
+    const msg = `¡Hola! Te sumé como administradora en la app de ${nombre}. Entrá a este link para crear tu contraseña: ${state.url}`;
     return (
       <div className="space-y-3">
         <Notice tone="ok">Listo. Mandale este link (sirve una vez y vence en 3 días):</Notice>

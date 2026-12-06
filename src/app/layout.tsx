@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter, Jost, Libre_Caslon_Text } from "next/font/google";
+import type { CSSProperties } from "react";
+import { getBrand } from "@/lib/brand";
+import { BrandProvider } from "@/components/brand";
+import { isPublicDemo } from "@/lib/demo-mode";
 import "./globals.css";
 
 // Sans geométrica para títulos y números, serif para el logo, monoespaciada para etiquetas
@@ -8,22 +12,37 @@ const serif = Libre_Caslon_Text({ variable: "--font-serif", subsets: ["latin"], 
 const mono = IBM_Plex_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "500"] });
 const body = Inter({ variable: "--font-body", subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: { default: "kirkira", template: "%s · kirkira" },
-  description: "Turnos y cuotas del taller de cerámica Kirkira",
-  appleWebApp: { capable: true, title: "kirkira", statusBarStyle: "default" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const b = await getBrand();
+  const short = b.nombre.toLowerCase();
+  return {
+    title: { default: short, template: `%s · ${short}` },
+    description: `Turnos y cuotas de ${b.nombre}`,
+    appleWebApp: { capable: true, title: short, statusBarStyle: "default" },
+    icons: { icon: b.iconUrl, apple: b.iconUrl },
+  };
+}
 
-export const viewport: Viewport = {
-  themeColor: "#161616",
-  width: "device-width",
-  initialScale: 1,
-};
+export async function generateViewport(): Promise<Viewport> {
+  const b = await getBrand();
+  return { themeColor: b.color, width: "device-width", initialScale: 1 };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const brand = await getBrand();
   return (
     <html lang="es-AR" className={`${display.variable} ${serif.variable} ${mono.variable} ${body.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans text-[15px]">{children}</body>
+      <body
+        className="min-h-full flex flex-col font-sans text-[15px]"
+        style={{ "--charcoal": brand.color, "--on-brand": brand.onColor } as CSSProperties}
+      >
+        {isPublicDemo() && (
+          <div className="bg-warn-bg px-4 py-1.5 text-center text-[12px] text-ink-2 print:hidden">
+            Demo · los datos se reinician cada día
+          </div>
+        )}
+        <BrandProvider brand={brand}>{children}</BrandProvider>
+      </body>
     </html>
   );
 }

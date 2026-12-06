@@ -35,7 +35,7 @@ export function AdminNav() {
             href={it.href}
             className={cx(
               "rounded-full px-3.5 py-1.5 font-display text-[13px] uppercase tracking-[0.14em] transition-colors",
-              active(it.href) ? "bg-[#f3f1ec] text-ink" : "text-white/65 hover:bg-white/10 hover:text-white",
+              active(it.href) ? "bg-on-brand text-charcoal" : "text-on-brand/65 hover:bg-on-brand/10 hover:text-on-brand",
             )}
           >
             {it.label}

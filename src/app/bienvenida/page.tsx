@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { sql } from "@/lib/db";
-import { LogoBadge } from "@/components/ui";
+import { LogoBadge } from "@/components/brand";
 import { SetupForm } from "./form";
 
 export const metadata: Metadata = { title: "Configuración inicial" };

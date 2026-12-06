@@ -12,6 +12,9 @@ export function SetupForm() {
       <Field label="Código de configuración" hint="El SETUP_CODE que cargaste en Vercel">
         <input name="code" type="password" className={inputClass} required />
       </Field>
+      <Field label="Nombre del taller" hint="Después cambiás logo y color en Ajustes">
+        <input name="taller" maxLength={40} className={inputClass} required />
+      </Field>
       <Field label="Tu nombre">
         <input name="name" className={inputClass} required />
       </Field>

@@ -7,7 +7,8 @@ import { getSettings } from "@/lib/settings";
 import { getClosures, getCredits, getMakeupOptions, makeupsInMonth } from "@/lib/classes";
 import { addDays, hoursUntil, isIsoDate, isoWeekday, relativeDay, shortDate, todayAR } from "@/lib/dates";
 import { CATEGORY_LABEL, type Category } from "@/lib/format";
-import { Card, Notice, Wordmark } from "@/components/ui";
+import { Card, Notice } from "@/components/ui";
+import { Wordmark } from "@/components/brand";
 import { Picker } from "./picker";
 
 export const metadata: Metadata = { title: "Recuperar una clase" };
@@ -57,9 +58,9 @@ export default async function RecuperarPage({ params, searchParams }: PageProps<
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="bg-charcoal text-[#f3f1ec]">
+      <header className="bg-charcoal text-on-brand">
         <div className="mx-auto flex h-16 max-w-lg items-center justify-between px-5">
-          <Link href="/" className="text-sm text-white/75 hover:text-white">
+          <Link href="/" className="text-sm text-on-brand/75 hover:text-on-brand">
             ← Volver
           </Link>
           <Wordmark size={22} />

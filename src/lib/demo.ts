@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
 import { hashPassword } from "./password.ts";
 import { addDays, isoWeekday, shiftMonth, todayAR } from "./dates.ts";
+import { DEMO_PASSWORD, DEMO_PHONES } from "./demo-mode.ts";
 
 const ADULT_NAMES = [
   "Sofía", "Valentina", "Martina", "Lucía", "Camila", "Julieta", "Florencia", "Agustina", "Carolina", "Paula",
@@ -55,7 +56,7 @@ const LEGACY_DEMO_SETTINGS: [string, string][] = [
   ["transferencia_titular", "Kirkira Cerámica"],
   ["whatsapp_taller", "5491144444444"],
 ];
-const DEMO_ADMIN_PHONE = "5491111111111";
+const DEMO_ADMIN_PHONE = DEMO_PHONES.admin;
 
 /**
  * Borra alumnas, turnos, pagos y clases. Conserva las cuentas de administradoras,
@@ -111,10 +112,12 @@ export async function loadDemo(sql: Sql, opts: { keepAccountId?: string } = {}):
   await clearData(sql, { keepAccountId: opts.keepAccountId });
   await sql`delete from plans`; // la demo usa sus propios planes
 
-  const pass = await hashPassword("kirkira123");
+  const pass = await hashPassword(DEMO_PASSWORD);
   await sql`insert into accounts (role, name, phone, email, password_hash)
             values ('admin', 'Dueña Demo', ${DEMO_ADMIN_PHONE}, 'admin@demo.com', ${pass})
             on conflict do nothing`;
+  // Si ya existía (por ejemplo, la demo pública), vuelve a la contraseña conocida
+  await sql`update accounts set password_hash = ${pass} where role = 'admin' and phone = ${DEMO_ADMIN_PHONE}`;
 
   const plan = (name: string, category: string, cpw: number, price: number) => ({
     id: uid(), name, category, classes_per_week: cpw, price,
@@ -192,10 +195,10 @@ export async function loadDemo(sql: Sql, opts: { keepAccountId?: string } = {}):
 
   // Cuentas fijas para probar el portal de alumnas
   const anaAcc = uid();
-  accounts.push({ id: anaAcc, role: "alumna", name: "Ana Demo", phone: "5491122222222", email: "ana@demo.com", password_hash: pass });
+  accounts.push({ id: anaAcc, role: "alumna", name: "Ana Demo", phone: DEMO_PHONES.alumna, email: "ana@demo.com", password_hash: pass });
   const ana = addStudent("adultos", { accountId: anaAcc, name: "Ana Demo" });
   const famAcc = uid();
-  accounts.push({ id: famAcc, role: "alumna", name: "Familia Demo", phone: "5491133333333", email: null, password_hash: pass });
+  accounts.push({ id: famAcc, role: "alumna", name: "Familia Demo", phone: DEMO_PHONES.familia, email: null, password_hash: pass });
   const kids = [
     addStudent("ninos", { accountId: famAcc, name: "Lola Demo" }),
     addStudent("ninos", { accountId: famAcc, name: "Emma Demo" }),

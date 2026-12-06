@@ -1,6 +1,10 @@
-# kirkira · turnos y cuotas
+# Turnos y cuotas para talleres
 
-App web (pensada para el celular) para el taller de cerámica **Kirkira**.
+App web (pensada para el celular) para talleres de cerámica (y parecidos). Empezó en el taller **Kirkira**;
+cada taller la ve con su nombre, logo y color (*Ajustes › Marca del taller*).
+
+**¿Más de un taller?** Mismo repositorio, una base y un proyecto de Vercel por taller: ver
+[docs/NUEVO-TALLER.md](docs/NUEVO-TALLER.md). Ahí también está cómo armar la **demo pública**.
 
 - **Dueñas** (`/admin`): quién pagó y quién no, verificación de transferencias, registro de efectivo y
   clases sueltas, ocupación de turnos, porcentaje transferencia/efectivo, alumnas, planes y ajustes.
@@ -87,7 +91,7 @@ npm run db:demo               # (opcional) carga 130 alumnas ficticias
 npm run dev
 ```
 
-Usuarios de la demo (contraseña `kirkira123`): dueña `11 1111 1111` · alumna `11 2222 2222` ·
+Usuarios de la demo (contraseña `demo1234`): dueña `11 1111 1111` · alumna `11 2222 2222` ·
 familia con dos chicos `11 3333 3333`.
 
 ## Puesta en producción

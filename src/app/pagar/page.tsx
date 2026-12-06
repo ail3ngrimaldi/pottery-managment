@@ -6,7 +6,7 @@ import { getAccount } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { cuotaAmount, isLate } from "@/lib/fees";
 import { currentMonthKey, monthLabel, shiftMonth, todayAR } from "@/lib/dates";
-import { Wordmark } from "@/components/ui";
+import { Wordmark } from "@/components/brand";
 import { QuickPay, type PayCard } from "./quick-pay";
 
 export const metadata: Metadata = { title: "Ya pagué" };
@@ -54,9 +54,9 @@ export default async function PagarPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="bg-charcoal text-[#f3f1ec]">
+      <header className="bg-charcoal text-on-brand">
         <div className="mx-auto flex h-16 max-w-lg items-center justify-between px-5">
-          <Link href="/" className="text-sm text-white/75 hover:text-white">
+          <Link href="/" className="text-sm text-on-brand/75 hover:text-on-brand">
             ← Inicio
           </Link>
           <Wordmark size={22} />

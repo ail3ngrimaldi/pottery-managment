@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { LogoBadge, buttonClass } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
+import { LogoBadge } from "@/components/brand";
 
 export default function NotFound() {
   return (

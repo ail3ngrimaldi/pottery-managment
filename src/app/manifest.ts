@@ -1,14 +1,21 @@
 import type { MetadataRoute } from "next";
+import { getBrand } from "@/lib/brand";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const b = await getBrand();
+  const short = b.nombre.toLowerCase();
   return {
-    name: "kirkira · cerámica",
-    short_name: "kirkira",
-    description: "Turnos y cuotas del taller",
+    name: b.bajada ? `${short} · ${b.bajada}` : short,
+    short_name: short,
+    description: `Turnos y cuotas de ${b.nombre}`,
     start_url: "/",
     display: "standalone",
     background_color: "#f3f1ec",
-    theme_color: "#161616",
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+    theme_color: b.color,
+    icons: [
+      b.logoUrl
+        ? { src: b.iconUrl, sizes: "any" }
+        : { src: b.iconUrl, sizes: "any", type: "image/svg+xml" },
+    ],
   };
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { LogoBadge, buttonClass } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
+import { LogoBadge } from "@/components/brand";
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {

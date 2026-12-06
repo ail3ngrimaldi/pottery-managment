@@ -3,7 +3,8 @@ import Link from "next/link";
 import { sql } from "@/lib/db";
 import { hashToken } from "@/lib/auth";
 import { formatPhone } from "@/lib/phone";
-import { LogoBadge, buttonClass } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
+import { LogoBadge } from "@/components/brand";
 import { ActivateForm } from "./form";
 
 export const metadata: Metadata = { title: "Activar cuenta" };

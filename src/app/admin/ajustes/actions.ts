@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
+import { DEMO_BLOCKED, isPublicDemo } from "@/lib/demo-mode";
 import { appUrl, createAccessLink, requireAdmin } from "@/lib/auth";
 import { saveSetting } from "@/lib/settings";
 import { hashPassword, verifyPassword } from "@/lib/password";
@@ -49,6 +50,7 @@ export async function saveReglas(_p: FormState, form: FormData): Promise<FormSta
 
 export async function saveCodigo(_p: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
+  if (isPublicDemo()) return { error: DEMO_BLOCKED };
   const code = String(form.get("codigo_taller") ?? "").trim().toLowerCase().replace(/\s+/g, "");
   if (code && code.length < 6) return { error: "Usá al menos 6 letras o números (o dejalo vacío para desactivarlo)." };
   await saveSetting("codigo_taller", code);
@@ -57,6 +59,7 @@ export async function saveCodigo(_p: FormState, form: FormData): Promise<FormSta
 
 export async function saveDatos(_p: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
+  if (isPublicDemo()) return { error: DEMO_BLOCKED };
   const wa = String(form.get("whatsapp_taller") ?? "").trim();
   const waNorm = wa ? normalizePhone(wa) : "";
   if (wa && !waNorm) return { error: "El WhatsApp del taller no parece válido." };
@@ -88,6 +91,7 @@ export async function savePlan(_p: FormState, form: FormData): Promise<FormState
 }
 
 export async function changePassword(_p: FormState, form: FormData): Promise<FormState> {
+  if (isPublicDemo()) return { error: DEMO_BLOCKED };
   const me = await requireAdmin();
   const current = String(form.get("current") ?? "");
   const next = String(form.get("next") ?? "");
@@ -100,6 +104,7 @@ export async function changePassword(_p: FormState, form: FormData): Promise<For
 
 export async function addAdmin(_p: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
+  if (isPublicDemo()) return { error: DEMO_BLOCKED };
   const name = String(form.get("name") ?? "").trim();
   const phone = normalizePhone(String(form.get("phone") ?? ""));
   if (!name || !phone) return { error: "Completá nombre y un teléfono válido." };
