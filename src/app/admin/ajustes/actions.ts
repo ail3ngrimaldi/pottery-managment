@@ -47,6 +47,14 @@ export async function saveReglas(_p: FormState, form: FormData): Promise<FormSta
   return done();
 }
 
+export async function saveCodigo(_p: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const code = String(form.get("codigo_taller") ?? "").trim().toLowerCase().replace(/\s+/g, "");
+  if (code && code.length < 6) return { error: "Usá al menos 6 letras o números (o dejalo vacío para desactivarlo)." };
+  await saveSetting("codigo_taller", code);
+  return done();
+}
+
 export async function saveDatos(_p: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
   const wa = String(form.get("whatsapp_taller") ?? "").trim();

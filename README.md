@@ -30,9 +30,11 @@ mayúsculas con letras separadas (Jost), etiquetas monoespaciadas (IBM Plex Mono
 **Reglas de cobro:** la cuota se paga del 1 al día de vencimiento (10, configurable). Después se suma el
 recargo (10%, configurable). Solo se cuentan los pagos **confirmados** por una dueña.
 
-**Acceso sin SMS ni costos:** la dueña da de alta a la alumna con su teléfono, genera un link de activación y
-se lo manda por WhatsApp con un botón. La alumna elige su contraseña y después entra con teléfono (o email) y
-contraseña. Si se la olvida, la dueña le genera otro link.
+**Acceso sin SMS ni costos:** la dueña manda una vez por la lista de difusión el mensaje de *Ajustes › Acceso
+de las alumnas*. Cada alumna entra a `/primera-vez`, pone su teléfono (el que cargó el taller) y el código del
+taller, y elige su contraseña. Solo funciona para cuentas que todavía no tienen contraseña. La sesión queda
+abierta un año en ese celular. Si alguna se olvida la contraseña, la dueña le genera un link personal desde su
+ficha y se lo manda por WhatsApp con un botón.
 
 ## Etapa 2: faltas, recuperaciones y cierres
 

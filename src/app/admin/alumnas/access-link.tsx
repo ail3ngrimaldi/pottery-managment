@@ -42,7 +42,7 @@ export function AccessLink({
       <input type="hidden" name="accountId" value={accountId} />
       {state.error && <Notice tone="bad">{state.error}</Notice>}
       <SubmitButton variant={activated ? "secondary" : "primary"} size="sm" pendingText="Generando…">
-        {activated ? "Generar link para cambiar contraseña" : "Generar link de activación"}
+        {activated ? "Link para cambiar contraseña" : "Link de acceso personal"}
       </SubmitButton>
     </form>
   );

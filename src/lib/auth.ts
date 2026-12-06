@@ -6,7 +6,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { sql } from "./db";
 
 const COOKIE = "kirkira_sesion";
-const SESSION_DAYS = 90;
+const SESSION_DAYS = 365;
 
 export type Account = {
   id: string;

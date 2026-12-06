@@ -22,8 +22,15 @@ export default async function InvitacionesPage() {
       <p className="-mt-3 mb-5 text-sm text-ink-2">
         {rows.length === 0
           ? "Todas las alumnas ya activaron su cuenta. 🎉"
-          : `${rows.length} cuentas todavía no entraron. Generá el link y mandalo por WhatsApp: cada link sirve una vez y vence en 14 días.`}
+          : `${rows.length} cuentas todavía no entraron.`}
       </p>
+      {rows.length > 0 && (
+        <p className="-mt-2 mb-5 text-sm text-ink-2">
+          Lo más fácil: mandá el mensaje con el código del taller por la lista de difusión (está en{" "}
+          <Link href="/admin/ajustes" className="underline underline-offset-2">Ajustes › Acceso de las alumnas</Link>) y cada una
+          crea su contraseña sola. Si a alguna le cuesta, generale acá un link personal: sirve una vez y vence en 14 días.
+        </p>
+      )}
       <Card className="divide-y divide-line">
         {rows.map((r) => (
           <div key={r.id} className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between">

@@ -17,6 +17,8 @@ export type Settings = {
   creditoDias: number;
   /** Cuántas semanas hacia adelante se puede reservar */
   semanasReserva: number;
+  /** Código para que las alumnas creen su contraseña solas la primera vez (vacío = desactivado) */
+  codigoTaller: string;
 };
 
 export async function getSettings(): Promise<Settings> {
@@ -35,6 +37,7 @@ export async function getSettings(): Promise<Settings> {
     maxRecuperacionesMes: num(m.get("max_recuperaciones_mes"), 2),
     creditoDias: num(m.get("credito_dias"), 30),
     semanasReserva: num(m.get("semanas_reserva"), 3) || 3,
+    codigoTaller: m.get("codigo_taller") ?? "",
   };
 }
 

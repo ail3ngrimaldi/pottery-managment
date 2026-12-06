@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { addAdmin, changePassword, saveCobro, saveDatos, savePlan, saveReglas, type FormState } from "./actions";
+import { addAdmin, changePassword, saveCobro, saveCodigo, saveDatos, savePlan, saveReglas, type FormState } from "./actions";
 import { Field, Notice, buttonClass, cx, inputClass } from "@/components/ui";
 import { CopyButton, Modal, Segmented, SubmitButton, keepValues } from "@/components/client";
 import { CATEGORY_LABEL, money, timesPerWeek } from "@/lib/format";
@@ -60,6 +60,31 @@ export function ReglasForm({ s }: { s: Settings }) {
       <Status state={state} />
       <SubmitButton pending={pending} size="sm">Guardar</SubmitButton>
     </form>
+  );
+}
+
+export function AccesoForm({ s, url }: { s: Settings; url: string }) {
+  const [state, action, pending] = useActionState(saveCodigo, {});
+  const msg = `¡Hola! 🌿 Ya pueden usar la app del taller para ver si pagaron la cuota, avisar si faltan y recuperar clases.\n\n1. Entrá a ${url}/primera-vez\n2. Poné tu teléfono (el que tiene el taller)\n3. Código del taller: ${s.codigoTaller}\n4. Elegí tu contraseña ¡y listo!`;
+  return (
+    <div className="space-y-4">
+      <form onSubmit={keepValues(action)} className="flex flex-wrap items-end gap-3">
+        <Field label="Código del taller" hint="Vacío = solo entran con el link que les mandás" className="min-w-[200px] flex-1">
+          <input name="codigo_taller" defaultValue={s.codigoTaller} autoComplete="off" className={inputClass} />
+        </Field>
+        <SubmitButton pending={pending} size="sm" className="mb-[22px]">Guardar</SubmitButton>
+      </form>
+      <Status state={state} />
+      {s.codigoTaller && (
+        <div className="rounded-xl bg-paper-2 p-4 text-sm">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <span className="font-medium">Mensaje para la lista de difusión</span>
+            <CopyButton text={msg} />
+          </div>
+          <p className="whitespace-pre-line text-ink-2">{msg}</p>
+        </div>
+      )}
+    </div>
   );
 }
 

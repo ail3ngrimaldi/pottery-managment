@@ -5,7 +5,7 @@ import { getPlans } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
 import { formatPhone } from "@/lib/phone";
 import { Card, PageTitle } from "@/components/ui";
-import { AddAdminForm, CobroForm, DatosForm, PasswordForm, PlansEditor, ReglasForm } from "./forms";
+import { AccesoForm, AddAdminForm, CobroForm, DatosForm, PasswordForm, PlansEditor, ReglasForm } from "./forms";
 import { DemoTools } from "./demo";
 import { PayLink } from "./pay-link";
 import { appUrl } from "@/lib/auth";
@@ -47,6 +47,12 @@ export default async function AjustesPage() {
       </Section>
       <Section title="Datos para transferir" desc="Las alumnas los ven en la app con un botón para copiarlos.">
         <DatosForm s={s} />
+      </Section>
+      <Section
+        title="Acceso de las alumnas"
+        desc="La primera vez, cada alumna crea su contraseña sola con su teléfono y este código. Mandá el mensaje una vez por la lista de difusión. Si alguna se olvida la contraseña, le generás un link desde su ficha."
+      >
+        <AccesoForm s={s} url={await appUrl()} />
       </Section>
       <Section
         title="Sticker NFC y QR para pagar"

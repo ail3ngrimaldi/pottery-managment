@@ -144,7 +144,7 @@ export async function getAgenda(studentIds: string[], from: string, to: string):
              order by c.slot_id nulls first limit 1),
            null, null, null, null, m.id
     from makeups m join slots sl on sl.id = m.slot_id
-    where m.student_id in ${sql(studentIds)} and m.date between ${from} and ${to}
+    where m.student_id in ${sql(studentIds)} and m.date >= ${from}
     order by date, start_time`;
   return rows;
 }
