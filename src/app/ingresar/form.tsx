@@ -5,10 +5,11 @@ import { login, type LoginState } from "./actions";
 import { Field, Notice, inputClass } from "@/components/ui";
 import { SubmitButton } from "@/components/client";
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string }) {
   const [state, action] = useActionState<LoginState, FormData>(login, {});
   return (
     <form action={action} className="space-y-4">
+      {next && <input type="hidden" name="next" value={next} />}
       <Field label="Teléfono o email">
         <input
           name="ident"

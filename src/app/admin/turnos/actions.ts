@@ -39,5 +39,5 @@ export async function saveSlot(_p: SlotFormState, form: FormData): Promise<SlotF
               values (${category}, ${weekday}, ${start}, ${end}, ${capacity})`;
   }
   revalidatePath("/admin", "layout");
-  redirect("/admin/turnos");
+  redirect("/admin/turnos/horarios");
 }

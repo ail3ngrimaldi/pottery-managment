@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Recuperar una clase" };
 
 export default async function RecuperarPage({ params, searchParams }: PageProps<"/recuperar/[id]">) {
   const acc = await requireAccount();
-  if (acc.role === "admin") redirect("/admin/clases");
+  if (acc.role === "admin") redirect("/admin/turnos");
   const { id } = await params;
   const { desde } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

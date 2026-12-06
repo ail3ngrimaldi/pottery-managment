@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // La vista "Clases" se unió a "Turnos"
+  async redirects() {
+    return [
+      { source: "/admin/clases", destination: "/admin/turnos", permanent: false },
+      { source: "/admin/clases/:slot/:date", destination: "/admin/turnos/:slot/:date", permanent: false },
+    ];
+  },
   experimental: {
     serverActions: {
       // Comprobantes: las imágenes se comprimen en el navegador; los PDF pueden pesar hasta 3 MB.

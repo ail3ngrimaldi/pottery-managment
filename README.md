@@ -47,14 +47,22 @@ contraseña. Si se la olvida, la dueña le genera otro link.
 - Se puede deshacer un aviso ("Al final voy", si el lugar sigue libre) o cancelar una recuperación. Si se
   cancela con tiempo, el crédito vuelve.
 
-**Dueñas** (pestaña *Clases*):
+**Dueñas** (pestaña *Turnos*):
 - Agenda semana a semana: ocupación real de cada clase, sumando las de turno fijo, restando faltas y sumando
   recuperaciones.
 - En cada clase: quién viene, quién avisó y quién recupera. Pueden marcar faltas (con o sin crédito), anotar
   a alguien (con crédito o como clase extra, incluso sobre el cupo) y cerrar esa clase.
 - **Feriados y cierres:** se carga un día entero o un turno puntual, y se elige si se puede recuperar. Las
   alumnas afectadas reciben el crédito automáticamente.
+- *Configurar horarios* (dentro de Turnos) es la semana tipo: crear o editar horarios, cupos y alumnas fijas.
+- Colores de disponibilidad en cada turno: verde = 5 lugares o más, naranja = de 1 a 4, rojo = completo.
+  Las alumnas ven lo mismo en el calendario para recuperar.
 - Las reglas (horas de aviso, máximo por mes, validez del crédito, semanas para reservar) se cambian en *Ajustes*.
+
+**"Ya pagué" con sticker NFC o QR:** la dirección `/pagar` abre directamente el aviso de pago de la
+alumna (si no inició sesión, primero le pide entrar y después vuelve). Con un toque queda "por verificar" hasta
+que una dueña lo confirma. En *Ajustes › Sticker NFC y QR para pagar* está el link para grabar en el sticker
+(con la app gratuita NFC Tools) y un cartel imprimible con el QR.
 
 **Datos de demostración:** en *Ajustes* hay un botón que carga 130 alumnas ficticias con pagos, faltas,
 recuperaciones y un cierre. También hay otro para vaciar todo. Los dos piden el `SETUP_CODE` y conservan las

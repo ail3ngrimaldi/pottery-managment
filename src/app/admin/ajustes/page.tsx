@@ -7,6 +7,8 @@ import { formatPhone } from "@/lib/phone";
 import { Card, PageTitle } from "@/components/ui";
 import { AddAdminForm, CobroForm, DatosForm, PasswordForm, PlansEditor, ReglasForm } from "./forms";
 import { DemoTools } from "./demo";
+import { PayLink } from "./pay-link";
+import { appUrl } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
@@ -45,6 +47,12 @@ export default async function AjustesPage() {
       </Section>
       <Section title="Datos para transferir" desc="Las alumnas los ven en la app con un botón para copiarlos.">
         <DatosForm s={s} />
+      </Section>
+      <Section
+        title="Sticker NFC y QR para pagar"
+        desc="Las alumnas apoyan el celular en el sticker (o escanean el QR) y avisan que pagaron en un toque. Queda “por verificar” hasta que lo confirmen."
+      >
+        <PayLink url={`${await appUrl()}/pagar`} />
       </Section>
       <Section title="Administradoras">
         <ul className="mb-5 divide-y divide-line rounded-xl border border-line">

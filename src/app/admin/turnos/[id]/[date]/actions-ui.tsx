@@ -5,7 +5,7 @@ import { Modal, SubmitButton, keepValues } from "@/components/client";
 import { Field, Notice, buttonClass, inputClass } from "@/components/ui";
 import {
   addClosure, adminAbsence, adminAddMakeup, adminCancelMakeup, adminUndoAbsence, type AdminResult,
-} from "../../actions";
+} from "../../clases-actions";
 
 function useAct() {
   const [pending, start] = useTransition();

@@ -302,7 +302,7 @@ function VerifyForm({ row, onDone }: { row: RowVM; onDone: () => void }) {
   return (
     <div className="space-y-4">
       <p className="-mt-2 text-sm text-ink-2">
-        Informó una transferencia el {shortDate(pay.paidOn)}.
+        Informó un pago {pay.method === "efectivo" ? "en efectivo" : "por transferencia"} el {shortDate(pay.paidOn)}.
         {pay.amount !== row.expected && (
           <span className="text-warn"> El monto informado ({money(pay.amount)}) no coincide con la cuota ({money(row.expected)}).</span>
         )}

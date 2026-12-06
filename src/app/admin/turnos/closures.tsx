@@ -7,7 +7,7 @@ import { WEEKDAYS, dayLabel, isoWeekday } from "@/lib/dates";
 import { CATEGORY_LABEL } from "@/lib/format";
 import type { Closure } from "@/lib/classes";
 import type { SlotWithCount } from "@/lib/data";
-import { addClosure, deleteClosure, type AdminResult } from "./actions";
+import { addClosure, deleteClosure, type AdminResult } from "./clases-actions";
 
 export function ClosureForm({ slots, today }: { slots: SlotWithCount[]; today: string }) {
   const [state, action, pending] = useActionState<AdminResult, FormData>(addClosure, {});

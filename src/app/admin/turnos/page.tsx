@@ -1,84 +1,128 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getSlots, type SlotWithCount } from "@/lib/data";
-import { WEEKDAYS, slotRange } from "@/lib/dates";
+import { getClasses, getClosures, type ClassOcc } from "@/lib/classes";
+import { getSlots } from "@/lib/data";
+import { WEEKDAYS, addDays, isIsoDate, isoWeekday, mondayOf, shortDate, todayAR } from "@/lib/dates";
 import { CATEGORY_LABEL } from "@/lib/format";
-import { AVAIL_BOX, AVAIL_TEXT, AvailLegend, Card, PageTitle, availability, cx, freeLabel } from "@/components/ui";
-import { NewSlotButton } from "./new-slot";
+import { AVAIL_BOX, AVAIL_TEXT, AvailLegend, Card, PageTitle, availability, buttonClass, cx, freeLabel } from "@/components/ui";
+import { ClosureForm, ClosureList } from "./closures";
 
 export const metadata: Metadata = { title: "Turnos" };
 
-function Occupancy({ s }: { s: SlotWithCount }) {
-  const free = s.capacity - s.enrolled;
+function Occ({ c }: { c: ClassOcc }) {
+  const a = availability(c.free);
+  const over = c.taken > c.capacity;
   return (
     <div>
       <div className="flex gap-[2px]" aria-hidden>
-        {Array.from({ length: s.capacity }, (_, i) => (
-          <span key={i} className={cx("h-2 flex-1 rounded-[2px]", i < s.enrolled ? "bg-ink/80" : "bg-white/80")} />
+        {Array.from({ length: Math.max(c.capacity, c.taken) }, (_, i) => (
+          <span
+            key={i}
+            className={cx(
+              "h-2 flex-1 rounded-[2px]",
+              i >= c.capacity ? "bg-av-red-ink" : i < c.fixed - c.absent ? "bg-ink/80" : i < c.taken ? "bg-ink/40" : "bg-white/80",
+            )}
+          />
         ))}
       </div>
-      <div className="mt-1.5 flex justify-between text-[12px]">
+      <div className="mt-1.5 flex items-baseline justify-between gap-2 text-[12px]">
         <span className="text-ink-2">
-          {s.enrolled}/{s.capacity}
+          {c.taken}/{c.capacity}
         </span>
-        <span className={cx("font-medium", AVAIL_TEXT[availability(free)])}>{freeLabel(free, true)}</span>
+        <span className={cx("font-medium", AVAIL_TEXT[a])}>{over ? "Sobrecupo" : freeLabel(c.free, true)}</span>
       </div>
+      {(c.absent > 0 || c.makeups > 0) && (
+        <div className="mt-1 text-[11.5px] text-ink-2">
+          {[c.absent && `${c.absent} falta${c.absent === 1 ? "" : "n"}`, c.makeups && `${c.makeups} recupera${c.makeups === 1 ? "" : "n"}`]
+            .filter(Boolean)
+            .join(" · ")}
+        </div>
+      )}
     </div>
   );
 }
 
-export default async function TurnosPage() {
-  const slots = await getSlots();
-  const active = slots.filter((s) => s.active);
-  const inactive = slots.filter((s) => !s.active);
-  const days = [1, 2, 3, 4, 5, 6, 7].filter((d) => active.some((s) => s.weekday === d));
+export default async function TurnosPage({ searchParams }: PageProps<"/admin/turnos">) {
+  const { semana } = await searchParams;
+  const today = todayAR();
+  // El domingo ya interesa la semana que empieza
+  const defaultWeek = isoWeekday(today) === 7 ? addDays(today, 1) : today;
+  const monday = mondayOf(isIsoDate(semana) ? semana : defaultWeek);
+  const sunday = addDays(monday, 6);
+  const [classes, closures, slots] = await Promise.all([getClasses(monday, sunday), getClosures(today), getSlots()]);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i)).filter((d) => classes.some((c) => c.date === d));
+  const isThisWeek = monday === mondayOf(defaultWeek);
 
-  const totals = (["adultos", "adolescentes", "ninos"] as const).map((c) => {
-    const xs = active.filter((s) => s.category === c);
-    return { c, n: xs.length, enrolled: xs.reduce((a, s) => a + s.enrolled, 0), cap: xs.reduce((a, s) => a + s.capacity, 0) };
-  });
+  const open = classes.filter((c) => !c.closed);
+  const totalFree = open.reduce((a, c) => a + Math.max(0, c.free), 0);
+  const totalAbsent = open.reduce((a, c) => a + c.absent, 0);
+  const totalMakeups = open.reduce((a, c) => a + c.makeups, 0);
 
   return (
     <>
       <PageTitle title="Turnos">
-        <NewSlotButton />
+        <Link href={`/admin/turnos?semana=${addDays(monday, -7)}`} className={buttonClass("secondary", "sm")} aria-label="Semana anterior">
+          ←
+        </Link>
+        <span className="min-w-[132px] text-center text-sm">
+          {shortDate(monday)} al {shortDate(sunday)}
+        </span>
+        <Link href={`/admin/turnos?semana=${addDays(monday, 7)}`} className={buttonClass("secondary", "sm")} aria-label="Semana siguiente">
+          →
+        </Link>
+        <Link href="/admin/turnos/horarios" className={buttonClass("secondary", "sm", "ml-1")}>
+          Configurar horarios
+        </Link>
+        {!isThisWeek && (
+          <Link href="/admin/turnos" className={buttonClass("ghost", "sm")}>
+            Hoy
+          </Link>
+        )}
       </PageTitle>
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        {totals.map((t) => (
-          <Card key={t.c} className="p-4">
-            <div className="eyebrow">
-              {CATEGORY_LABEL[t.c]} · {t.n} turno{t.n === 1 ? "" : "s"}
-            </div>
-            <div className="mt-2 font-display text-[26px] font-light leading-none">
-              {t.cap - t.enrolled}{" "}
-              <span className="text-base text-ink-3">
-                {t.cap - t.enrolled === 1 ? "lugar libre" : "lugares libres"} de {t.cap}
-              </span>
-            </div>
+      <div className="mb-6 grid grid-cols-3 gap-3">
+        {[
+          { label: "Libres", value: totalFree },
+          { label: "Faltas", value: totalAbsent },
+          { label: "Recuperan", value: totalMakeups },
+        ].map((x) => (
+          <Card key={x.label} className="p-4">
+            <div className="eyebrow">{x.label}</div>
+            <div className="mt-2 font-display text-[26px] font-light leading-none">{x.value}</div>
           </Card>
         ))}
       </div>
 
-      {slots.length === 0 ? (
-        <Card className="p-10 text-center text-sm text-ink-3">Todavía no hay turnos. Creá el primero.</Card>
+      {days.length === 0 ? (
+        <Card className="p-10 text-center text-sm text-ink-3">
+          No hay turnos cargados. <Link className="underline" href="/admin/turnos/horarios">Crealos en Configurar horarios</Link>.
+        </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
           {days.map((d) => (
             <div key={d}>
-              <h2 className="eyebrow mb-2">{WEEKDAYS[d]}</h2>
+              <h2 className={cx("eyebrow mb-2", d === today && "text-ink")}>
+                {WEEKDAYS[classes.find((c) => c.date === d)!.weekday]} {shortDate(d)}
+                {d === today && " · hoy"}
+              </h2>
               <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
-                {active
-                  .filter((s) => s.weekday === d)
-                  .map((s) => (
+                {classes
+                  .filter((c) => c.date === d)
+                  .map((c) => (
                     <Link
-                      key={s.id}
-                      href={`/admin/turnos/${s.id}`}
-                      className={cx("block rounded-2xl border p-3 transition-shadow hover:shadow-md", AVAIL_BOX[availability(s.capacity - s.enrolled)])}
+                      key={c.slot_id}
+                      href={`/admin/turnos/${c.slot_id}/${c.date}`}
+                      className={cx(
+                        "block rounded-2xl border p-3 transition-shadow hover:shadow-md",
+                        c.closed ? "border-dashed border-line-2 bg-transparent" : AVAIL_BOX[availability(c.free)],
+                        d < today && "opacity-60",
+                      )}
                     >
-                      <div className="font-medium">{slotRange(s)}</div>
-                      <div className="mb-2.5 text-[12px] text-ink-3">{CATEGORY_LABEL[s.category]}</div>
-                      <Occupancy s={s} />
+                      <div className="font-medium">
+                        {c.start_time.slice(0, 5)} a {c.end_time.slice(0, 5)}
+                      </div>
+                      <div className="mb-2.5 text-[12px] text-ink-3">{CATEGORY_LABEL[c.category]}</div>
+                      {c.closed ? <div className="text-[12px] text-ink-2">Cerrado · {c.closed}</div> : <Occ c={c} />}
                     </Link>
                   ))}
               </div>
@@ -87,25 +131,24 @@ export default async function TurnosPage() {
         </div>
       )}
 
-      {slots.length > 0 && <AvailLegend className="mt-3" />}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <AvailLegend />
+        <span className="text-[12px] text-ink-3">Barrita: oscuro = turno fijo · gris = recupera · blanco = libre</span>
+      </div>
 
-      {inactive.length > 0 && (
-        <section className="mt-10">
-          <h2 className="mb-2 text-sm text-ink-3">Turnos desactivados</h2>
-          <div className="flex flex-wrap gap-2">
-            {inactive.map((s) => (
-              <Link key={s.id} href={`/admin/turnos/${s.id}`} className="rounded-full border border-dashed border-line-2 px-3 py-1 text-sm text-ink-3">
-                {WEEKDAYS[s.weekday]} {slotRange(s)} · {CATEGORY_LABEL[s.category]}
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <p className="mt-8 text-[13px] text-ink-3">
-        Esta es la semana tipo, con las alumnas de turno fijo. Para ver quién viene cada día (con faltas avisadas y
-        recuperaciones), andá a <Link href="/admin/clases" className="underline underline-offset-2">Clases</Link>.
-      </p>
+      <section className="mt-10 grid gap-5 md:grid-cols-[1fr_360px]">
+        <Card className="p-5">
+          <h2 className="font-display text-xl">Cierres y feriados</h2>
+          <p className="mb-4 mt-0.5 text-[13px] text-ink-3">
+            Los días cerrados no aparecen para recuperar. Si elegís que se pueda recuperar, cada alumna afectada recibe un crédito.
+          </p>
+          <ClosureList closures={closures} />
+        </Card>
+        <Card className="p-5">
+          <h2 className="mb-4 font-display text-xl">Agregar cierre o feriado</h2>
+          <ClosureForm slots={slots.filter((s) => s.active)} today={today} />
+        </Card>
+      </section>
     </>
   );
 }

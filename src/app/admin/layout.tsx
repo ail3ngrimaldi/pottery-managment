@@ -8,7 +8,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const acc = await requireAdmin();
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-20 bg-charcoal text-[#f3f1ec]">
+      <header className="sticky top-0 z-20 bg-charcoal text-[#f3f1ec] print:hidden">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/admin/pagos" className="flex items-baseline gap-2">
             <Wordmark size={24} />

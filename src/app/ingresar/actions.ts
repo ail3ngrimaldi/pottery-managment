@@ -35,7 +35,9 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   }
   await sql`delete from login_attempts where identifier = ${ident}`;
   await createSession(acc.id);
-  redirect("/");
+  const next = String(form.get("next") ?? "");
+  // Solo rutas internas (evita redirigir a otro sitio)
+  redirect(/^\/[a-z]/.test(next) ? next : "/");
 }
 
 export async function logout() {

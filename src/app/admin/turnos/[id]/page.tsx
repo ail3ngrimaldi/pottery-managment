@@ -24,8 +24,8 @@ export default async function SlotPage({ params }: PageProps<"/admin/turnos/[id]
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href="/admin/turnos" className="text-sm text-ink-3 hover:text-ink">
-        ← Turnos
+      <Link href="/admin/turnos/horarios" className="text-sm text-ink-3 hover:text-ink">
+        ← Configurar horarios
       </Link>
       <PageTitle title={`${WEEKDAYS[slot.weekday]} ${slotRange(slot)}`} />
       <div className="grid gap-5 md:grid-cols-[1fr_320px]">

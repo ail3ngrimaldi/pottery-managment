@@ -22,8 +22,8 @@ type Row = {
   absence_used: boolean | null;
 };
 
-export default async function ClassPage({ params }: PageProps<"/admin/clases/[slot]/[date]">) {
-  const { slot, date } = await params;
+export default async function ClassPage({ params }: PageProps<"/admin/turnos/[id]/[date]">) {
+  const { id: slot, date } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(slot) || !isIsoDate(date)) notFound();
   const c = await getClass(slot, date);
   if (!c) notFound();
@@ -64,14 +64,14 @@ export default async function ClassPage({ params }: PageProps<"/admin/clases/[sl
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href={`/admin/clases?semana=${mondayOf(date)}`} className="text-sm text-ink-3 hover:text-ink">
-        ← Clases
+      <Link href={`/admin/turnos?semana=${mondayOf(date)}`} className="text-sm text-ink-3 hover:text-ink">
+        ← Turnos
       </Link>
       <PageTitle title={`${WEEKDAYS[c.weekday]} ${shortDate(date)}`} />
       <p className="-mt-4 mb-6 text-sm text-ink-2">
         {c.start_time.slice(0, 5)} a {c.end_time.slice(0, 5)} · {CATEGORY_LABEL[c.category]} ·{" "}
         <Link href={`/admin/turnos/${slot}`} className="underline underline-offset-2">
-          editar turno
+          editar horario
         </Link>
       </p>
 
@@ -79,7 +79,7 @@ export default async function ClassPage({ params }: PageProps<"/admin/clases/[sl
         <div className="mb-5">
           <Notice>
             Taller cerrado: {cl.reason}.{" "}
-            {cl.slot_id ? "Podés reabrirla desde “Cierres y feriados” en Clases." : "Es un cierre de todo el día (se quita desde Clases)."}
+            {cl.slot_id ? "Podés reabrirla desde “Cierres y feriados” en Turnos." : "Es un cierre de todo el día (se quita desde Turnos)."}
           </Notice>
         </div>
       )}
@@ -164,7 +164,7 @@ export default async function ClassPage({ params }: PageProps<"/admin/clases/[sl
           {!cl && (
             <Card className="p-4">
               <h2 className="mb-1 font-medium">¿No hay clase?</h2>
-              <p className="mb-3 text-[13px] text-ink-3">Cerrá solo esta clase. Para cerrar el día entero, usá “Agregar cierre o feriado” en Clases.</p>
+              <p className="mb-3 text-[13px] text-ink-3">Cerrá solo esta clase. Para cerrar el día entero, usá “Agregar cierre o feriado” en Turnos.</p>
               <CloseClassButton slotId={slot} date={date} />
             </Card>
           )}

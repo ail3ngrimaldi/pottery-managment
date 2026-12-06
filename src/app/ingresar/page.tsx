@@ -9,8 +9,10 @@ import { LoginForm } from "./form";
 
 export const metadata: Metadata = { title: "Ingresar" };
 
-export default async function LoginPage() {
-  if (await getAccount()) redirect("/");
+export default async function LoginPage({ searchParams }: PageProps<"/ingresar">) {
+  const { next: rawNext } = await searchParams;
+  const next = typeof rawNext === "string" && /^\/[a-z]/.test(rawNext) ? rawNext : undefined;
+  if (await getAccount()) redirect(next ?? "/");
   const [{ n: admins }] = await sql<{ n: number }[]>`select count(*)::int as n from accounts where role = 'admin'`;
   if (admins === 0) redirect("/bienvenida");
   const s = await getSettings();
@@ -22,7 +24,7 @@ export default async function LoginPage() {
       </div>
       <div className="relative rounded-2xl border border-line bg-paper p-6 pt-8 shadow-sm">
         <span className="tape -top-3.5 left-1/2 w-32 -translate-x-1/2 -rotate-2" aria-hidden />
-        <LoginForm />
+        <LoginForm next={next} />
       </div>
       <p className="mt-8 text-center text-[13px] text-ink-3">
         ¿Primera vez u olvidaste la contraseña?{" "}
