@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { addAdmin, changePassword, saveCobro, saveDatos, savePlan, type FormState } from "./actions";
+import { addAdmin, changePassword, saveCobro, saveDatos, savePlan, saveReglas, type FormState } from "./actions";
 import { Field, Notice, buttonClass, cx, inputClass } from "@/components/ui";
 import { CopyButton, Modal, Segmented, SubmitButton, keepValues } from "@/components/client";
 import { CATEGORY_LABEL, money, timesPerWeek } from "@/lib/format";
@@ -31,6 +31,30 @@ export function CobroForm({ s }: { s: Settings }) {
         </Field>
         <Field label="Suelta niños ($)">
           <input name="precio_clase_suelta_ninos" inputMode="numeric" defaultValue={s.precioSueltaNinos || ""} className={inputClass} />
+        </Field>
+      </div>
+      <Status state={state} />
+      <SubmitButton pending={pending} size="sm">Guardar</SubmitButton>
+    </form>
+  );
+}
+
+export function ReglasForm({ s }: { s: Settings }) {
+  const [state, action, pending] = useActionState(saveReglas, {});
+  return (
+    <form onSubmit={keepValues(action)} className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Field label="Aviso (horas antes)" hint="para ganar el crédito">
+          <input name="aviso_horas" type="number" min={0} max={72} defaultValue={s.avisoHoras} className={inputClass} />
+        </Field>
+        <Field label="Máximo por mes" hint="recuperaciones">
+          <input name="max_recuperaciones_mes" type="number" min={0} max={10} defaultValue={s.maxRecuperacionesMes} className={inputClass} />
+        </Field>
+        <Field label="Crédito válido (días)" hint="desde la clase perdida">
+          <input name="credito_dias" type="number" min={1} max={120} defaultValue={s.creditoDias} className={inputClass} />
+        </Field>
+        <Field label="Reservar hasta" hint="semanas hacia adelante">
+          <input name="semanas_reserva" type="number" min={1} max={8} defaultValue={s.semanasReserva} className={inputClass} />
         </Field>
       </div>
       <Status state={state} />

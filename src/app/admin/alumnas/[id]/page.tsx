@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { sql } from "@/lib/db";
 import { getPlans, getSlots } from "@/lib/data";
 import { formatPhone } from "@/lib/phone";
-import { monthLabel, shortDate } from "@/lib/dates";
+import { dayLabel, monthLabel, shortDate } from "@/lib/dates";
+import { getSettings } from "@/lib/settings";
+import { getCredits } from "@/lib/classes";
 import { METHOD_LABEL, money, type Category } from "@/lib/format";
 import { Card, Notice, PageTitle, StatusChip } from "@/components/ui";
 import { StudentForm } from "../student-form";
@@ -41,6 +43,20 @@ export default async function EditAlumna({ params, searchParams }: PageProps<"/a
     select id, kind, to_char(period, 'YYYY-MM') as period, amount, method, status, paid_on
     from payments where student_id = ${id} and status <> 'rechazado'
     order by coalesce(period, paid_on) desc limit 12`;
+
+  const s = await getSettings();
+  const [credits, recent] = await Promise.all([
+    getCredits([id], s),
+    sql<{ kind: string; date: string; start_time: string; detail: string }[]>`
+      select 'falta' as kind, to_char(a.date, 'YYYY-MM-DD') as date, sl.start_time,
+             case when a.source = 'cierre' then 'cierre del taller' when a.earns_credit then 'con crédito' else 'sin crédito' end as detail
+      from absences a join slots sl on sl.id = a.slot_id where a.student_id = ${id}
+      union all
+      select 'recupera', to_char(m.date, 'YYYY-MM-DD'), sl.start_time,
+             case when m.absence_id is null then 'clase extra' else 'usó un crédito' end
+      from makeups m join slots sl on sl.id = m.slot_id where m.student_id = ${id}
+      order by date desc limit 8`,
+  ]);
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -95,6 +111,31 @@ export default async function EditAlumna({ params, searchParams }: PageProps<"/a
           slotIds: st.slot_ids,
         }}
       />
+
+      <Card className="mt-8 p-5">
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 className="font-display text-xl">Faltas y recuperaciones</h2>
+          <span className="text-sm text-ink-2">
+            {credits.length === 0 ? "Sin créditos" : `${credits.length} para recuperar · vence ${shortDate(credits[0].expires)}`}
+          </span>
+        </div>
+        {recent.length === 0 ? (
+          <p className="text-sm text-ink-3">Todavía no avisó faltas ni recuperó clases.</p>
+        ) : (
+          <ul className="divide-y divide-line text-sm">
+            {recent.map((r, i) => (
+              <li key={i} className="flex justify-between gap-3 py-2">
+                <span className="first-letter:uppercase">
+                  {dayLabel(r.date)} · {r.start_time.slice(0, 5)}
+                </span>
+                <span className={r.kind === "recupera" ? "text-ok" : "text-ink-3"}>
+                  {r.kind === "recupera" ? "Recupera" : "Falta"} · {r.detail}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <section className="mt-10">
         <h2 className="mb-3 font-display text-xl">Últimos pagos</h2>

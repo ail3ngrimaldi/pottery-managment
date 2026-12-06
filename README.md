@@ -34,6 +34,32 @@ recargo (10%, configurable). Solo se cuentan los pagos **confirmados** por una d
 se lo manda por WhatsApp con un botón. La alumna elige su contraseña y después entra con teléfono (o email) y
 contraseña. Si se la olvida, la dueña le genera otro link.
 
+## Etapa 2: faltas, recuperaciones y cierres
+
+**Alumnas** (en el inicio, por cada alumna de la cuenta):
+- Ven sus próximas clases de las 2 semanas siguientes.
+- **"No puedo ir"** libera el lugar. Si se avisa con al menos 2 h de anticipación, suma un **crédito** para
+  recuperar; con menos tiempo, el lugar se libera igual pero no hay crédito.
+- **"Cambiarla a otro día"** avisa la falta y anota en otro turno con lugar, en un solo paso.
+- **Recuperar:** muestra los turnos de su mismo grupo (adultos, adolescentes o niños) con los lugares libres
+  en vivo. Se puede reservar hasta 3 semanas adelante, con un máximo de 2 recuperaciones por mes. El crédito
+  dura 30 días desde la clase perdida.
+- Se puede deshacer un aviso ("Al final voy", si el lugar sigue libre) o cancelar una recuperación. Si se
+  cancela con tiempo, el crédito vuelve.
+
+**Dueñas** (pestaña *Clases*):
+- Agenda semana a semana: ocupación real de cada clase, sumando las de turno fijo, restando faltas y sumando
+  recuperaciones.
+- En cada clase: quién viene, quién avisó y quién recupera. Pueden marcar faltas (con o sin crédito), anotar
+  a alguien (con crédito o como clase extra, incluso sobre el cupo) y cerrar esa clase.
+- **Feriados y cierres:** se carga un día entero o un turno puntual, y se elige si se puede recuperar. Las
+  alumnas afectadas reciben el crédito automáticamente.
+- Las reglas (horas de aviso, máximo por mes, validez del crédito, semanas para reservar) se cambian en *Ajustes*.
+
+**Datos de demostración:** en *Ajustes* hay un botón que carga 130 alumnas ficticias con pagos, faltas,
+recuperaciones y un cierre. También hay otro para vaciar todo. Los dos piden el `SETUP_CODE` y conservan las
+cuentas de las dueñas. Para la versión real, agregá en Vercel la variable `DISABLE_DEMO=1` y la sección desaparece.
+
 ## Tecnología
 
 - Next.js 16 (App Router, Server Actions) + Tailwind 4.
@@ -116,6 +142,4 @@ src/app/comprobante/  descarga protegida de comprobantes
 
 ## Próximas etapas
 
-- **Etapa 2 · turnos flexibles:** avisar faltas (24 h antes = crédito), recuperar en otro turno del mismo
-  grupo con lugar, tope de 2 recuperaciones por mes, cambios hasta 2 h antes, feriados y cierres.
 - **Etapa 3:** recordatorios automáticos, lista de espera, Mercado Pago, exportar a Excel.

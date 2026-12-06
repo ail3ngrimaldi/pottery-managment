@@ -5,7 +5,8 @@ import { getPlans } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
 import { formatPhone } from "@/lib/phone";
 import { Card, PageTitle } from "@/components/ui";
-import { AddAdminForm, CobroForm, DatosForm, PasswordForm, PlansEditor } from "./forms";
+import { AddAdminForm, CobroForm, DatosForm, PasswordForm, PlansEditor, ReglasForm } from "./forms";
+import { DemoTools } from "./demo";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
@@ -36,6 +37,12 @@ export default async function AjustesPage() {
       <Section title="Vencimiento y recargo" desc="La cuota se paga del 1 al día de vencimiento; después se suma el recargo.">
         <CobroForm s={s} />
       </Section>
+      <Section
+        title="Faltas y recuperaciones"
+        desc="Si una alumna avisa a tiempo que falta, gana un crédito para recuperar en otro turno de su grupo con lugar. También sirve para cambiar una clase de día."
+      >
+        <ReglasForm s={s} />
+      </Section>
       <Section title="Datos para transferir" desc="Las alumnas los ven en la app con un botón para copiarlos.">
         <DatosForm s={s} />
       </Section>
@@ -56,6 +63,14 @@ export default async function AjustesPage() {
       <Section title="Mi contraseña">
         <PasswordForm />
       </Section>
+      {process.env.DISABLE_DEMO !== "1" && (
+        <Section
+          title="Datos de demostración"
+          desc="Para mostrar la app: carga 130 alumnas ficticias con turnos, pagos, faltas y recuperaciones. Las cuentas de administradoras se conservan."
+        >
+          <DemoTools />
+        </Section>
+      )}
     </div>
   );
 }

@@ -4,14 +4,19 @@ import { requireAccount } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { cuotaAmount, isLate } from "@/lib/fees";
 import {
-  currentMonthKey, dueDate, monthLabel, shiftMonth, shortDate, slotLabel, slotRange, todayAR,
+  addDays, currentMonthKey, dueDate, monthLabel, shiftMonth, shortDate, slotLabel, slotRange, todayAR,
 } from "@/lib/dates";
 import { CATEGORY_LABEL, METHOD_LABEL, money } from "@/lib/format";
 import { whatsappLink } from "@/lib/phone";
-import { Card, Notice, StatusChip, Wordmark } from "@/components/ui";
+import Link from "next/link";
+import { Card, Notice, StatusChip, Wordmark, buttonClass } from "@/components/ui";
+import type { AgendaItem, Credit } from "@/lib/classes";
+import type { Settings } from "@/lib/settings";
 import { CopyButton } from "@/components/client";
 import { logout } from "./ingresar/actions";
 import { InformForm } from "./alumna/inform-form";
+import { Agenda } from "./alumna/agenda";
+import { getAgenda, getCredits } from "@/lib/classes";
 import type { SlotRef } from "@/lib/data";
 import type { Category } from "@/lib/format";
 
@@ -36,7 +41,8 @@ type Pay = {
   receipt_mime: string | null;
 };
 
-export default async function Home() {
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const { listo } = await searchParams;
   const acc = await requireAccount();
   if (acc.role === "admin") redirect("/admin/pagos");
 
@@ -61,6 +67,17 @@ export default async function Home() {
 
   const today = todayAR();
   const cur = currentMonthKey();
+  const [agenda, credits, monthMakeups] = await Promise.all([
+    getAgenda(ids, today, addDays(today, 13)),
+    getCredits(ids, s),
+    ids.length
+      ? sql<{ student_id: string; n: number }[]>`
+          select student_id, count(*)::int as n from makeups
+          where student_id in ${sql(ids)} and date_trunc('month', date) = date_trunc('month', ${today}::date)
+          group by student_id`
+      : [],
+  ]);
+  const now = new Date().getTime(); // la página es dinámica: se calcula en cada request
   const dayOfMonth = Number(today.slice(8));
   const multi = students.length > 1;
 
@@ -79,6 +96,9 @@ export default async function Home() {
         <h1 className="font-display text-[28px] font-light leading-tight">
           {/^familia\b/i.test(acc.name) ? "¡Hola!" : `Hola, ${acc.name.split(" ")[0]}`} 👋
         </h1>
+
+        {listo === "recuperacion" && <Notice tone="ok">¡Listo! Te anotaste para recuperar. Te esperamos 🙌</Notice>}
+        {listo === "cambio" && <Notice tone="ok">¡Listo! Cambiaste tu clase de día. Te esperamos 🙌</Notice>}
 
         {students.length === 0 && <Notice>Todavía no tenés alumnas asociadas a tu cuenta. Escribile al taller.</Notice>}
 
@@ -151,6 +171,18 @@ export default async function Home() {
                 )}
               </Card>
 
+              <ClassesCard
+                studentId={st.id}
+                hasSlots={st.slots.length > 0}
+                items={agenda.filter((a) => a.student_id === st.id)}
+                credits={credits.filter((c) => c.student_id === st.id)}
+                used={monthMakeups.find((m) => m.student_id === st.id)?.n ?? 0}
+                s={s}
+                now={now}
+                today={today}
+                multi={multi}
+              />
+
               {history.length > 0 && (
                 <details className="group rounded-2xl border border-line">
                   <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 text-sm text-ink-2">
@@ -209,11 +241,6 @@ export default async function Home() {
           </Card>
         )}
 
-        <Card className="border-dashed p-5 text-sm text-ink-2">
-          <div className="eyebrow mb-1 text-ink">Muy pronto</div>
-          Vas a poder avisar si faltás y anotarte para recuperar en otro turno con lugar, desde acá.
-        </Card>
-
         {s.whatsappTaller && (
           <p className="pb-4 text-center text-[13px] text-ink-3">
             ¿Dudas?{" "}
@@ -224,6 +251,74 @@ export default async function Home() {
         )}
       </main>
     </div>
+  );
+}
+
+function ClassesCard({
+  studentId,
+  hasSlots,
+  items,
+  credits,
+  used,
+  s,
+  now,
+  today,
+  multi,
+}: {
+  studentId: string;
+  hasSlots: boolean;
+  items: AgendaItem[];
+  credits: Credit[];
+  used: number;
+  s: Settings;
+  now: number;
+  today: string;
+  multi: boolean;
+}) {
+  if (!hasSlots && !items.length && !credits.length) return null;
+  const left = Math.max(0, s.maxRecuperacionesMes - used);
+  return (
+    <Card className="p-5">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h3 className="eyebrow">{multi ? "Próximas clases" : "Tus próximas clases"}</h3>
+        <span className="text-[12px] text-ink-3">avisá {s.avisoHoras} h antes</span>
+      </div>
+      <Agenda
+        studentId={studentId}
+        items={items}
+        now={now}
+        today={today}
+        avisoHoras={s.avisoHoras}
+        creditoDias={s.creditoDias}
+        canMove={left > 0}
+      />
+      <div className="mt-4 rounded-xl bg-paper-2 p-4">
+        {credits.length > 0 ? (
+          <>
+            <div className="font-medium">
+              {credits.length === 1 ? "Tenés 1 clase para recuperar" : `Tenés ${credits.length} clases para recuperar`}
+            </div>
+            <div className="text-[13px] text-ink-2">
+              {credits.length === 1 ? "Vence" : "La primera vence"} el {shortDate(credits[0].expires)} · este mes usaste {used} de{" "}
+              {s.maxRecuperacionesMes} recuperaciones
+            </div>
+            <Link href={`/recuperar/${studentId}`} className={buttonClass("primary", "md", "mt-3 w-full")}>
+              Elegir día para recuperar
+            </Link>
+          </>
+        ) : (
+          <>
+            <div className="text-sm text-ink-2">
+              Si avisás que faltás con {s.avisoHoras} h de anticipación, podés recuperar en otro turno con lugar (hasta{" "}
+              {s.maxRecuperacionesMes} por mes).
+            </div>
+            <Link href={`/recuperar/${studentId}`} className="mt-2 inline-block text-[13px] text-ink underline underline-offset-2">
+              Ver lugares libres
+            </Link>
+          </>
+        )}
+      </div>
+    </Card>
   );
 }
 

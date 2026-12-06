@@ -10,6 +10,13 @@ export type Settings = {
   transferenciaCbu: string;
   transferenciaTitular: string;
   whatsappTaller: string;
+  /** Horas de anticipación para avisar una falta y ganar el crédito (y para cancelar una recuperación) */
+  avisoHoras: number;
+  maxRecuperacionesMes: number;
+  /** Días que dura un crédito para recuperar, desde la fecha de la clase perdida */
+  creditoDias: number;
+  /** Cuántas semanas hacia adelante se puede reservar */
+  semanasReserva: number;
 };
 
 export async function getSettings(): Promise<Settings> {
@@ -24,7 +31,16 @@ export async function getSettings(): Promise<Settings> {
     transferenciaCbu: m.get("transferencia_cbu") ?? "",
     transferenciaTitular: m.get("transferencia_titular") ?? "",
     whatsappTaller: m.get("whatsapp_taller") ?? "",
+    avisoHoras: num(m.get("aviso_horas"), 2),
+    maxRecuperacionesMes: num(m.get("max_recuperaciones_mes"), 2),
+    creditoDias: num(m.get("credito_dias"), 30),
+    semanasReserva: num(m.get("semanas_reserva"), 3) || 3,
   };
+}
+
+function num(v: string | undefined, def: number): number {
+  const n = Number(v);
+  return v === undefined || v === "" || !Number.isFinite(n) ? def : n;
 }
 
 export async function saveSetting(key: string, value: string) {

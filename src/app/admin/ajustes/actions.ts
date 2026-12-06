@@ -30,6 +30,23 @@ export async function saveCobro(_p: FormState, form: FormData): Promise<FormStat
   return done();
 }
 
+export async function saveReglas(_p: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const aviso = Number(form.get("aviso_horas"));
+  const max = Number(form.get("max_recuperaciones_mes"));
+  const dias = Number(form.get("credito_dias"));
+  const semanas = Number(form.get("semanas_reserva"));
+  if (!(Number.isInteger(aviso) && aviso >= 0 && aviso <= 72)) return { error: "Las horas de aviso tienen que ser entre 0 y 72." };
+  if (!(Number.isInteger(max) && max >= 0 && max <= 10)) return { error: "El máximo por mes tiene que ser entre 0 y 10." };
+  if (!(Number.isInteger(dias) && dias >= 1 && dias <= 120)) return { error: "La validez tiene que ser entre 1 y 120 días." };
+  if (!(Number.isInteger(semanas) && semanas >= 1 && semanas <= 8)) return { error: "Las semanas tienen que ser entre 1 y 8." };
+  await saveSetting("aviso_horas", String(aviso));
+  await saveSetting("max_recuperaciones_mes", String(max));
+  await saveSetting("credito_dias", String(dias));
+  await saveSetting("semanas_reserva", String(semanas));
+  return done();
+}
+
 export async function saveDatos(_p: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
   const wa = String(form.get("whatsapp_taller") ?? "").trim();

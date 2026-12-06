@@ -64,3 +64,49 @@ export function slotLabel(s: { weekday: number; start_time: string }, long = fal
 export function slotRange(s: { start_time: string; end_time: string }): string {
   return `${s.start_time.slice(0, 5)} a ${s.end_time.slice(0, 5)}`;
 }
+
+/** Suma días a una fecha "YYYY-MM-DD" */
+export function addDays(iso: string, n: number): string {
+  const d = new Date(iso + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Día de la semana de una fecha: 1 = lunes … 7 = domingo */
+export function isoWeekday(iso: string): number {
+  const d = new Date(iso + "T12:00:00Z").getUTCDay();
+  return d === 0 ? 7 : d;
+}
+
+/** Lunes de la semana de una fecha */
+export function mondayOf(iso: string): string {
+  return addDays(iso, 1 - isoWeekday(iso));
+}
+
+export function isIsoDate(s: unknown): s is string {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  return new Date(s + "T12:00:00Z").toISOString().slice(0, 10) === s;
+}
+
+/** Momento exacto en que empieza una clase (Argentina es UTC-3 todo el año) */
+export function classStartsAt(date: string, startTime: string): Date {
+  return new Date(`${date}T${startTime.slice(0, 5)}:00-03:00`);
+}
+
+/** Horas que faltan para que empiece una clase (negativo si ya empezó) */
+export function hoursUntil(date: string, startTime: string, now: Date = new Date()): number {
+  return (classStartsAt(date, startTime).getTime() - now.getTime()) / 3_600_000;
+}
+
+/** "2026-12-09" -> "martes 9/12" (o "Mar 9/12" en corto) */
+export function dayLabel(iso: string, short = false): string {
+  const w = isoWeekday(iso);
+  return short ? `${WEEKDAYS_SHORT[w]} ${shortDate(iso)}` : `${WEEKDAYS[w].toLowerCase()} ${shortDate(iso)}`;
+}
+
+/** "hoy", "mañana" o "martes 9/12" */
+export function relativeDay(iso: string, today: string): string {
+  if (iso === today) return "hoy";
+  if (iso === addDays(today, 1)) return "mañana";
+  return dayLabel(iso);
+}

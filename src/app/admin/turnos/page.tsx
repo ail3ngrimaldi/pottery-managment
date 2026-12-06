@@ -99,8 +99,8 @@ export default async function TurnosPage() {
       )}
 
       <p className="mt-8 text-[13px] text-ink-3">
-        La ocupación muestra las alumnas con turno fijo. En la próxima etapa vas a ver además las faltas avisadas y las
-        recuperaciones de cada clase.
+        Esta es la semana tipo, con las alumnas de turno fijo. Para ver quién viene cada día (con faltas avisadas y
+        recuperaciones), andá a <Link href="/admin/clases" className="underline underline-offset-2">Clases</Link>.
       </p>
     </>
   );
