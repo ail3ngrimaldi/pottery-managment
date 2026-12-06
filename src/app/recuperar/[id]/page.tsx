@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { requireAccount } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
-import { getCredits, getMakeupOptions, makeupsInMonth } from "@/lib/classes";
+import { getClosures, getCredits, getMakeupOptions, makeupsInMonth } from "@/lib/classes";
 import { addDays, hoursUntil, isIsoDate, isoWeekday, relativeDay, shortDate, todayAR } from "@/lib/dates";
 import { CATEGORY_LABEL, type Category } from "@/lib/format";
 import { Card, Notice, Wordmark } from "@/components/ui";
@@ -50,6 +50,10 @@ export default async function RecuperarPage({ params, searchParams }: PageProps<
   for (const m of months) usedByMonth[m] = await makeupsInMonth(id, `${m}-01`);
 
   const canBook = moveFrom ? true : credits.length > 0;
+  const maxDay = addDays(today, s.semanasReserva * 7);
+  const until = lastExpiry && lastExpiry < maxDay ? lastExpiry : maxDay;
+  const closedDays: Record<string, string> = {};
+  for (const c of await getClosures(today)) if (!c.slot_id) closedDays[c.date] = c.reason;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -62,7 +66,7 @@ export default async function RecuperarPage({ params, searchParams }: PageProps<
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-lg flex-1 space-y-5 px-5 py-6">
+      <main className="mx-auto w-full max-w-lg flex-1 space-y-5 px-4 py-6 sm:px-5">
         <div>
           <h1 className="title-wide text-[22px] leading-tight">{moveFrom ? "Cambiar de día" : "Recuperar una clase"}</h1>
           <p className="mt-1 text-sm text-ink-3">
@@ -101,7 +105,9 @@ export default async function RecuperarPage({ params, searchParams }: PageProps<
               mine: o.mine,
               monthFull: (usedByMonth[o.date.slice(0, 7)] ?? 0) >= s.maxRecuperacionesMes,
             }))}
+            closedDays={closedDays}
             today={today}
+            until={until}
             canBook={canBook}
             max={s.maxRecuperacionesMes}
             moveFrom={moveFrom ? { slotId: moveFrom.slotId, date: moveFrom.date } : null}

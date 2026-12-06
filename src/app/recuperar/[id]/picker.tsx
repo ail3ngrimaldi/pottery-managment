@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Modal } from "@/components/client";
-import { Notice, buttonClass, cx } from "@/components/ui";
-import { WEEKDAYS, isoWeekday, relativeDay, shortDate } from "@/lib/dates";
+import { AVAIL_BOX, AVAIL_TEXT, AvailLegend, Notice, availability, buttonClass, cx, freeLabel } from "@/components/ui";
+import { MONTHS, WEEKDAYS_SHORT, addDays, isoWeekday, mondayOf, relativeDay } from "@/lib/dates";
 import { bookMakeup } from "@/app/alumna/clases-actions";
 
 type Option = {
@@ -17,17 +17,24 @@ type Option = {
   monthFull: boolean;
 };
 
+/** Calendario de turnos con lugar: semanas en filas, días en columnas, cada turno con el color de su disponibilidad. */
 export function Picker({
   studentId,
   options,
+  closedDays,
   today,
+  until,
   canBook,
   max,
   moveFrom,
 }: {
   studentId: string;
   options: Option[];
+  /** días con el taller cerrado: fecha -> motivo */
+  closedDays: Record<string, string>;
   today: string;
+  /** último día que se puede elegir */
+  until: string;
   canBook: boolean;
   max: number;
   moveFrom: { slotId: string; date: string } | null;
@@ -36,70 +43,90 @@ export function Picker({
   const [chosen, setChosen] = useState<Option | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const days = [...new Set(options.map((o) => o.date))];
+
+  // Columnas: solo los días de la semana en que hay turnos del grupo
+  const weekdays = [...new Set(options.map((o) => isoWeekday(o.date)))].sort((a, b) => a - b);
+  const weeks: string[] = [];
+  for (let m = mondayOf(today); m <= until; m = addDays(m, 7)) weeks.push(m);
+
+  const tap = (o: Option) => {
+    setError(null);
+    setChosen(o);
+  };
 
   return (
     <>
-      <div className="space-y-5">
-        {days.map((d) => (
-          <section key={d}>
-            <h2 className="eyebrow mb-2">
-              {d === today ? "Hoy" : relativeDay(d, today) === "mañana" ? "Mañana" : WEEKDAYS[isoWeekday(d)]} {shortDate(d)}
-            </h2>
-            <ul className="space-y-2">
-              {options
-                .filter((o) => o.date === d)
-                .map((o) => {
-                  const full = o.free < 1;
-                  const disabled = !canBook || full || o.mine || o.monthFull;
-                  if (full)
-                    return (
-                      <li key={o.slot_id} className="flex justify-between px-3.5 py-1 text-[13px] text-ink-3">
-                        <span>
-                          {o.start} a {o.end}
-                        </span>
-                        <span>Completo</span>
-                      </li>
-                    );
-                  return (
-                    <li
-                      key={o.slot_id}
-                      className={cx("flex items-center gap-3 rounded-2xl border border-line bg-paper p-3.5", full && "opacity-60")}
-                    >
-                      <div className="flex-1">
-                        <div className="font-medium">
-                          {o.start} a {o.end}
-                        </div>
-                        <div className={cx("text-[13px]", full ? "text-ink-3" : o.free <= 2 ? "text-warn" : "text-ok")}>
-                          {o.mine
-                            ? "Ya estás anotada"
-                            : full
-                              ? "Completo"
-                              : o.free === 1
-                                ? "Queda 1 lugar"
-                                : `${o.free} lugares libres`}
-                          {o.monthFull && !o.mine && !full && ` · ya usaste las ${max} del mes`}
-                        </div>
-                      </div>
-                      {canBook && !o.mine && !full && (
+      <div className="overflow-hidden rounded-2xl border border-line bg-paper">
+        <div className="grid border-b border-line bg-paper-2/60" style={{ gridTemplateColumns: `repeat(${weekdays.length}, minmax(0,1fr))` }}>
+          {weekdays.map((w) => (
+            <div key={w} className="py-2 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2">
+              {WEEKDAYS_SHORT[w]}
+            </div>
+          ))}
+        </div>
+        {weeks.map((monday) => (
+          <div
+            key={monday}
+            className="grid border-b border-line last:border-b-0"
+            style={{ gridTemplateColumns: `repeat(${weekdays.length}, minmax(0,1fr))` }}
+          >
+            {weekdays.map((w) => {
+              const date = addDays(monday, w - 1);
+              const out = date < today || date > until;
+              const dayOpts = out ? [] : options.filter((o) => o.date === date);
+              const [, m, d] = date.split("-").map(Number);
+              const showMonth = d === 1 || (monday === weeks[0] && w === weekdays[0]);
+              return (
+                <div key={date} className={cx("min-h-[78px] border-r border-line p-1 last:border-r-0", out && "bg-paper-2/40")}>
+                  <div className={cx("mb-1 px-0.5 text-[12px]", date === today ? "font-semibold text-ink" : out ? "text-ink-3/60" : "text-ink-2")}>
+                    {d}
+                    {showMonth && <span className="ml-0.5 text-[10px] text-ink-3">{MONTHS[m - 1].slice(0, 3)}</span>}
+                  </div>
+                  {!out && closedDays[date] && !dayOpts.length && (
+                    <div className="rounded-lg border border-dashed border-line-2 px-1 py-1 text-center text-[10px] leading-tight text-ink-3">
+                      Cerrado
+                    </div>
+                  )}
+                  <div className="space-y-1">
+                    {dayOpts.map((o) => {
+                      const a = availability(o.free);
+                      const clickable = canBook && !o.mine && o.free > 0 && !o.monthFull;
+                      return (
                         <button
-                          disabled={disabled}
-                          className={buttonClass("primary", "sm")}
-                          onClick={() => {
-                            setError(null);
-                            setChosen(o);
-                          }}
+                          key={o.slot_id}
+                          type="button"
+                          disabled={!clickable}
+                          onClick={() => tap(o)}
+                          aria-label={`${relativeDay(o.date, today)} ${o.start}: ${freeLabel(o.free)}`}
+                          className={cx(
+                            "block w-full rounded-lg border px-1 py-1 text-center leading-tight transition-transform",
+                            AVAIL_BOX[a],
+                            o.mine && "ring-2 ring-ink",
+                            clickable ? "active:scale-95" : "cursor-default",
+                            !clickable && !o.mine && o.free > 0 && "opacity-70",
+                          )}
                         >
-                          Anotarme
+                          <span className="block text-[12px] font-medium tabular-nums text-ink">{o.start}</span>
+                          <span className={cx("block text-[10.5px] font-medium", AVAIL_TEXT[a])}>
+                            {o.mine ? "Anotada" : freeLabel(o.free, true)}
+                          </span>
                         </button>
-                      )}
-                    </li>
-                  );
-                })}
-            </ul>
-          </section>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         ))}
       </div>
+
+      <AvailLegend />
+      <p className="text-[13px] text-ink-3">
+        {canBook
+          ? `Tocá un turno para anotarte. Máximo ${max} recuperaciones por mes.`
+          : "Cuando tengas una clase para recuperar, vas a poder tocar un turno para anotarte."}
+      </p>
 
       <Modal open={!!chosen} onClose={() => setChosen(null)} title={moveFrom ? "¿Cambiar a este día?" : "¿Te anotamos?"}>
         {chosen && (
@@ -108,6 +135,9 @@ export function Picker({
               Venís el <strong className="text-ink">{relativeDay(chosen.date, today)}</strong> de {chosen.start} a {chosen.end}
               {moveFrom ? <> en lugar de tu clase del {relativeDay(moveFrom.date, today)}.</> : "."}
             </p>
+            <div className={cx("rounded-xl border px-4 py-3 font-medium", AVAIL_BOX[availability(chosen.free)], AVAIL_TEXT[availability(chosen.free)])}>
+              {freeLabel(chosen.free)}
+            </div>
             {error && <Notice tone="bad">{error}</Notice>}
             <button
               disabled={pending}

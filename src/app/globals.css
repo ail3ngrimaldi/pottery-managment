@@ -21,6 +21,17 @@
   --bad: #b42318;
   --bad-bg: #fcecea;
 
+  /* disponibilidad de turnos: verde = bastante lugar, naranja = pocos, rojo = completo (siempre con texto) */
+  --av-green-bg: #e3f1e7;
+  --av-green-line: #b7d8c1;
+  --av-green-ink: #1d6a43;
+  --av-orange-bg: #fce8d4;
+  --av-orange-line: #efc398;
+  --av-orange-ink: #9a4c0c;
+  --av-red-bg: #f9e0dd;
+  --av-red-line: #ebb6b0;
+  --av-red-ink: #a3261b;
+
   /* series del gráfico — validadas (CVD/contraste) */
   --series-transfer: #2f5a96;
   --series-cash: #c0663a;
@@ -42,6 +53,15 @@
   --color-warn-bg: var(--warn-bg);
   --color-bad: var(--bad);
   --color-bad-bg: var(--bad-bg);
+  --color-av-green-bg: var(--av-green-bg);
+  --color-av-green-line: var(--av-green-line);
+  --color-av-green-ink: var(--av-green-ink);
+  --color-av-orange-bg: var(--av-orange-bg);
+  --color-av-orange-line: var(--av-orange-line);
+  --color-av-orange-ink: var(--av-orange-ink);
+  --color-av-red-bg: var(--av-red-bg);
+  --color-av-red-line: var(--av-red-line);
+  --color-av-red-ink: var(--av-red-ink);
   --color-transfer: var(--series-transfer);
   --color-cash: var(--series-cash);
   --font-sans: var(--font-body);

@@ -79,7 +79,7 @@ export default async function ClassPage({ params }: PageProps<"/admin/clases/[sl
         <div className="mb-5">
           <Notice>
             Taller cerrado: {cl.reason}.{" "}
-            {cl.slot_id ? "Podés reabrir esta clase desde la lista de cierres en Clases." : "Es un cierre de todo el día (se quita desde Clases)."}
+            {cl.slot_id ? "Podés reabrirla desde “Cierres y feriados” en Clases." : "Es un cierre de todo el día (se quita desde Clases)."}
           </Notice>
         </div>
       )}
@@ -164,7 +164,7 @@ export default async function ClassPage({ params }: PageProps<"/admin/clases/[sl
           {!cl && (
             <Card className="p-4">
               <h2 className="mb-1 font-medium">¿No hay clase?</h2>
-              <p className="mb-3 text-[13px] text-ink-3">Cerrá solo esta clase. Para cerrar el día entero, usá “Feriados y cierres”.</p>
+              <p className="mb-3 text-[13px] text-ink-3">Cerrá solo esta clase. Para cerrar el día entero, usá “Agregar cierre o feriado” en Clases.</p>
               <CloseClassButton slotId={slot} date={date} />
             </Card>
           )}

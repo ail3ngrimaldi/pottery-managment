@@ -41,7 +41,7 @@ export function ClosureForm({ slots, today }: { slots: SlotWithCount[]; today: s
       {state.error && <Notice tone="bad">{state.error}</Notice>}
       {state.ok && <Notice tone="ok">{state.message}</Notice>}
       <SubmitButton pending={pending} className="w-full">
-        Cerrar
+        Agregar cierre o feriado
       </SubmitButton>
     </form>
   );
@@ -50,7 +50,7 @@ export function ClosureForm({ slots, today }: { slots: SlotWithCount[]; today: s
 export function ClosureList({ closures }: { closures: Closure[] }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  if (!closures.length) return <p className="text-sm text-ink-3">No hay cierres próximos.</p>;
+  if (!closures.length) return <p className="text-sm text-ink-3">No hay cierres ni feriados próximos.</p>;
   return (
     <>
       {error && <Notice tone="bad">{error}</Notice>}
@@ -72,7 +72,7 @@ export function ClosureList({ closures }: { closures: Closure[] }) {
               disabled={pending}
               className={buttonClass("ghost", "sm")}
               onClick={() => {
-                if (!confirm("¿Eliminar este cierre? Las clases vuelven a estar abiertas y se quitan los créditos que generó."))
+                if (!confirm("¿Quitar este cierre o feriado? Las clases vuelven a estar abiertas y se quitan los créditos que generó."))
                   return;
                 start(async () => {
                   const r = await deleteClosure(c.id);

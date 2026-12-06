@@ -116,3 +116,42 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "ok" | "ba
   const cls = tone === "ok" ? "bg-ok-bg text-ok" : tone === "bad" ? "bg-bad-bg text-bad" : "bg-paper-2 text-ink-2";
   return <div className={cx("rounded-xl px-4 py-3 text-sm", cls)}>{children}</div>;
 }
+
+/** Disponibilidad de un turno: verde con 5 lugares o más, naranja con 1 a 4, rojo si está completo. */
+export type Avail = "verde" | "naranja" | "rojo";
+export function availability(free: number): Avail {
+  return free <= 0 ? "rojo" : free <= 4 ? "naranja" : "verde";
+}
+/** Fondo + borde + color de texto del recuadro del turno */
+export const AVAIL_BOX: Record<Avail, string> = {
+  verde: "bg-av-green-bg border-av-green-line",
+  naranja: "bg-av-orange-bg border-av-orange-line",
+  rojo: "bg-av-red-bg border-av-red-line",
+};
+export const AVAIL_TEXT: Record<Avail, string> = {
+  verde: "text-av-green-ink",
+  naranja: "text-av-orange-ink",
+  rojo: "text-av-red-ink",
+};
+export function freeLabel(free: number, short = false): string {
+  if (free <= 0) return short ? "Lleno" : "Completo";
+  if (free === 1) return short ? "1 libre" : "Queda 1 lugar";
+  return short ? `${free} libres` : `${free} lugares libres`;
+}
+
+export function AvailLegend({ className }: { className?: string }) {
+  const items: [Avail, string][] = [
+    ["verde", "5 lugares o más"],
+    ["naranja", "de 1 a 4 lugares"],
+    ["rojo", "completo"],
+  ];
+  return (
+    <div className={cx("flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-3", className)}>
+      {items.map(([a, label]) => (
+        <span key={a} className="inline-flex items-center gap-1.5">
+          <span className={cx("h-3 w-3 rounded-[4px] border", AVAIL_BOX[a])} /> {label}
+        </span>
+      ))}
+    </div>
+  );
+}

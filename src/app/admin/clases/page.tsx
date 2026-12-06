@@ -4,12 +4,13 @@ import { getClasses, getClosures, type ClassOcc } from "@/lib/classes";
 import { getSlots } from "@/lib/data";
 import { WEEKDAYS, addDays, isIsoDate, isoWeekday, mondayOf, shortDate, todayAR } from "@/lib/dates";
 import { CATEGORY_LABEL } from "@/lib/format";
-import { Card, PageTitle, buttonClass, cx } from "@/components/ui";
+import { AVAIL_BOX, AVAIL_TEXT, AvailLegend, Card, PageTitle, availability, buttonClass, cx, freeLabel } from "@/components/ui";
 import { ClosureForm, ClosureList } from "./closures";
 
 export const metadata: Metadata = { title: "Clases" };
 
 function Occ({ c }: { c: ClassOcc }) {
+  const a = availability(c.free);
   const over = c.taken > c.capacity;
   return (
     <div>
@@ -19,21 +20,19 @@ function Occ({ c }: { c: ClassOcc }) {
             key={i}
             className={cx(
               "h-2 flex-1 rounded-[2px]",
-              i >= c.capacity ? "bg-bad" : i < c.fixed - c.absent ? "bg-ink" : i < c.taken ? "bg-ok" : "bg-line",
+              i >= c.capacity ? "bg-av-red-ink" : i < c.fixed - c.absent ? "bg-ink/80" : i < c.taken ? "bg-ink/40" : "bg-white/80",
             )}
           />
         ))}
       </div>
-      <div className="mt-1.5 flex justify-between gap-2 text-[12px]">
+      <div className="mt-1.5 flex items-baseline justify-between gap-2 text-[12px]">
         <span className="text-ink-2">
           {c.taken}/{c.capacity}
         </span>
-        <span className={cx(c.free <= 0 ? "font-medium text-ink" : "text-ink-3", over && "text-bad")}>
-          {over ? "Sobrecupo" : c.free <= 0 ? "Completo" : `${c.free} libre${c.free === 1 ? "" : "s"}`}
-        </span>
+        <span className={cx("font-medium", AVAIL_TEXT[a])}>{over ? "Sobrecupo" : freeLabel(c.free, true)}</span>
       </div>
       {(c.absent > 0 || c.makeups > 0) && (
-        <div className="mt-1 text-[11.5px] text-ink-3">
+        <div className="mt-1 text-[11.5px] text-ink-2">
           {[c.absent && `${c.absent} falta${c.absent === 1 ? "" : "n"}`, c.makeups && `${c.makeups} recupera${c.makeups === 1 ? "" : "n"}`]
             .filter(Boolean)
             .join(" · ")}
@@ -111,8 +110,8 @@ export default async function ClasesPage({ searchParams }: PageProps<"/admin/cla
                       key={c.slot_id}
                       href={`/admin/clases/${c.slot_id}/${c.date}`}
                       className={cx(
-                        "block rounded-2xl border p-3 transition-colors hover:border-ink-3",
-                        c.closed ? "border-dashed border-line-2 bg-transparent" : "border-line bg-paper",
+                        "block rounded-2xl border p-3 transition-shadow hover:shadow-md",
+                        c.closed ? "border-dashed border-line-2 bg-transparent" : AVAIL_BOX[availability(c.free)],
                         d < today && "opacity-60",
                       )}
                     >
@@ -129,22 +128,21 @@ export default async function ClasesPage({ searchParams }: PageProps<"/admin/cla
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-3">
-        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-[2px] bg-ink" /> turno fijo</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-[2px] bg-ok" /> recupera</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-[2px] bg-line" /> libre</span>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <AvailLegend />
+        <span className="text-[12px] text-ink-3">Barrita: oscuro = turno fijo · gris = recupera · blanco = libre</span>
       </div>
 
       <section className="mt-10 grid gap-5 md:grid-cols-[1fr_360px]">
         <Card className="p-5">
-          <h2 className="font-display text-xl">Feriados y cierres</h2>
+          <h2 className="font-display text-xl">Cierres y feriados</h2>
           <p className="mb-4 mt-0.5 text-[13px] text-ink-3">
             Los días cerrados no aparecen para recuperar. Si elegís que se pueda recuperar, cada alumna afectada recibe un crédito.
           </p>
           <ClosureList closures={closures} />
         </Card>
         <Card className="p-5">
-          <h2 className="mb-4 font-display text-xl">Agregar cierre</h2>
+          <h2 className="mb-4 font-display text-xl">Agregar cierre o feriado</h2>
           <ClosureForm slots={slots.filter((s) => s.active)} today={today} />
         </Card>
       </section>

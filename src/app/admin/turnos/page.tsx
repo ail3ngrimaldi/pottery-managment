@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getSlots, type SlotWithCount } from "@/lib/data";
 import { WEEKDAYS, slotRange } from "@/lib/dates";
 import { CATEGORY_LABEL } from "@/lib/format";
-import { Card, PageTitle, cx } from "@/components/ui";
+import { AVAIL_BOX, AVAIL_TEXT, AvailLegend, Card, PageTitle, availability, cx, freeLabel } from "@/components/ui";
 import { NewSlotButton } from "./new-slot";
 
 export const metadata: Metadata = { title: "Turnos" };
@@ -14,16 +14,14 @@ function Occupancy({ s }: { s: SlotWithCount }) {
     <div>
       <div className="flex gap-[2px]" aria-hidden>
         {Array.from({ length: s.capacity }, (_, i) => (
-          <span key={i} className={cx("h-2 flex-1 rounded-[2px]", i < s.enrolled ? "bg-ink" : "bg-line")} />
+          <span key={i} className={cx("h-2 flex-1 rounded-[2px]", i < s.enrolled ? "bg-ink/80" : "bg-white/80")} />
         ))}
       </div>
       <div className="mt-1.5 flex justify-between text-[12px]">
         <span className="text-ink-2">
           {s.enrolled}/{s.capacity}
         </span>
-        <span className={free === 0 ? "font-medium text-ink" : "text-ink-3"}>
-          {free === 0 ? "Completo" : `${free} libre${free === 1 ? "" : "s"}`}
-        </span>
+        <span className={cx("font-medium", AVAIL_TEXT[availability(free)])}>{freeLabel(free, true)}</span>
       </div>
     </div>
   );
@@ -73,7 +71,11 @@ export default async function TurnosPage() {
                 {active
                   .filter((s) => s.weekday === d)
                   .map((s) => (
-                    <Link key={s.id} href={`/admin/turnos/${s.id}`} className="block rounded-2xl border border-line p-3 transition-colors hover:border-ink-3">
+                    <Link
+                      key={s.id}
+                      href={`/admin/turnos/${s.id}`}
+                      className={cx("block rounded-2xl border p-3 transition-shadow hover:shadow-md", AVAIL_BOX[availability(s.capacity - s.enrolled)])}
+                    >
                       <div className="font-medium">{slotRange(s)}</div>
                       <div className="mb-2.5 text-[12px] text-ink-3">{CATEGORY_LABEL[s.category]}</div>
                       <Occupancy s={s} />
@@ -84,6 +86,8 @@ export default async function TurnosPage() {
           ))}
         </div>
       )}
+
+      {slots.length > 0 && <AvailLegend className="mt-3" />}
 
       {inactive.length > 0 && (
         <section className="mt-10">
