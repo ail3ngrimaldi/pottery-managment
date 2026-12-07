@@ -53,6 +53,8 @@ export async function saveLogo(_p: FormState, form: FormData): Promise<FormState
   const bytes = new Uint8Array(await f.arrayBuffer());
   const mime = sniff(bytes);
   if (!mime) return { error: "Usá una imagen PNG, JPG o WEBP." };
+  // Logo nuevo: vuelve al encuadre de siempre
+  await saveSetting("logo_encuadre", "");
   await sql`
     insert into assets (key, data, mime) values ('logo', ${Buffer.from(bytes)}, ${mime})
     on conflict (key) do update set data = excluded.data, mime = excluded.mime, updated_at = now()`;
@@ -63,5 +65,15 @@ export async function deleteLogo(): Promise<FormState> {
   await requireAdmin();
   if (isPublicDemo()) return { error: DEMO_BLOCKED };
   await sql`delete from assets where key = 'logo'`;
+  return done();
+}
+
+/** Encuadre del logo en el círculo: "zoom,x,y" */
+export async function saveEncuadre(fit: { zoom: number; x: number; y: number }): Promise<FormState> {
+  await requireAdmin();
+  if (isPublicDemo()) return { error: DEMO_BLOCKED };
+  const ok = (n: unknown, lo: number, hi: number) => typeof n === "number" && Number.isFinite(n) && n >= lo && n <= hi;
+  if (!ok(fit?.zoom, 20, 250) || !ok(fit?.x, -50, 50) || !ok(fit?.y, -50, 50)) return { error: "Encuadre inválido." };
+  await saveSetting("logo_encuadre", [fit.zoom, fit.x, fit.y].map((n) => Math.round(n)).join(","));
   return done();
 }

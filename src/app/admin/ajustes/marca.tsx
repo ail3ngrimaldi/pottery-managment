@@ -1,10 +1,10 @@
 "use client";
 
 import { startTransition, useActionState, useRef, useState, useTransition } from "react";
-import { useBrand } from "@/components/brand";
+import { CircleLogo, useBrand } from "@/components/brand";
 import { Field, Notice, buttonClass, cx, inputClass } from "@/components/ui";
 import { SubmitButton, keepValues } from "@/components/client";
-import { deleteLogo, saveLogo, saveMarca } from "./marca-actions";
+import { deleteLogo, saveEncuadre, saveLogo, saveMarca } from "./marca-actions";
 import type { FormState } from "./actions";
 
 const PRESETS = [
@@ -157,6 +157,81 @@ export function LogoForm() {
         )}
       </form>
       <Status state={removed ?? state} />
+      {b.logoUrl && <Encuadre key={b.logoUrl} />}
+    </div>
+  );
+}
+
+/** Ubicar el logo dentro del círculo: se arrastra para moverlo y se elige el tamaño */
+function Encuadre() {
+  const b = useBrand();
+  const [fit, setFit] = useState(b.logoFit);
+  const [res, setRes] = useState<FormState | null>(null);
+  const [saving, startSave] = useTransition();
+  const drag = useRef<{ px: number; py: number; x: number; y: number; size: number } | null>(null);
+  const SIZE = 168;
+  const clamp = (n: number) => Math.max(-50, Math.min(50, n));
+  const change = (f: typeof fit) => {
+    setRes(null);
+    setFit(f);
+  };
+
+  return (
+    <div className="rounded-xl border border-line p-4">
+      <p className="text-sm font-medium">Ubicar el logo en el círculo</p>
+      <p className="mb-3 text-[13px] text-ink-3">Arrastralo para moverlo y usá la barra para el tamaño.</p>
+      <div className="flex flex-wrap items-center gap-5">
+        <div
+          role="img"
+          aria-label="Vista previa del logo en el círculo"
+          className="relative shrink-0 cursor-grab touch-none overflow-hidden rounded-full bg-charcoal active:cursor-grabbing"
+          style={{ width: SIZE, height: SIZE }}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag.current = { px: e.clientX, py: e.clientY, x: fit.x, y: fit.y, size: SIZE };
+          }}
+          onPointerMove={(e) => {
+            const d = drag.current;
+            if (!d) return;
+            change({
+              ...fit,
+              x: clamp(d.x + ((e.clientX - d.px) / d.size) * 100),
+              y: clamp(d.y + ((e.clientY - d.py) / d.size) * 100),
+            });
+          }}
+          onPointerUp={() => (drag.current = null)}
+          onPointerCancel={() => (drag.current = null)}
+        >
+          <CircleLogo src={b.logoUrl!} fit={fit} />
+        </div>
+        <div className="min-w-[180px] flex-1 space-y-3">
+          <label className="block text-[13px] text-ink-2">
+            Tamaño
+            <input
+              type="range"
+              min={20}
+              max={250}
+              value={fit.zoom}
+              onChange={(e) => change({ ...fit, zoom: Number(e.target.value) })}
+              className="mt-1 block w-full accent-ink"
+            />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={buttonClass("ghost", "sm")} onClick={() => change({ ...fit, x: 0, y: 0 })}>
+              Centrar
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              className={buttonClass("primary", "sm")}
+              onClick={() => startSave(async () => setRes(await saveEncuadre(fit)))}
+            >
+              {saving ? "Guardando…" : "Guardar ubicación"}
+            </button>
+          </div>
+          {res && <Status state={res} />}
+        </div>
+      </div>
     </div>
   );
 }

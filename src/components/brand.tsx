@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import type { Brand } from "@/lib/brand";
+import type { Brand, LogoFit } from "@/lib/brand";
 import { cx } from "./ui";
 
 const BrandContext = createContext<Brand>({
@@ -12,6 +12,7 @@ const BrandContext = createContext<Brand>({
   color: "#161616",
   onColor: "#f3f1ec",
   logoUrl: null,
+  logoFit: { zoom: 70, x: 0, y: 0 },
   iconUrl: "/marca/icono",
 });
 
@@ -46,6 +47,20 @@ export function Wordmark({ className, size }: { className?: string; size?: numbe
   );
 }
 
+/** Logo subido dentro del círculo, con el encuadre elegido en Ajustes */
+export function CircleLogo({ src, fit, alt = "" }: { src: string; fit: LogoFit; alt?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      draggable={false}
+      className="pointer-events-none absolute max-w-none -translate-x-1/2 -translate-y-1/2 select-none object-contain"
+      style={{ width: `${fit.zoom}%`, height: `${fit.zoom}%`, left: `${50 + fit.x}%`, top: `${50 + fit.y}%` }}
+    />
+  );
+}
+
 /** El logo dentro del círculo de color (como el avatar de Instagram) */
 export function LogoBadge({ size = 128 }: { size?: number }) {
   const b = useBrand();
@@ -54,12 +69,11 @@ export function LogoBadge({ size = 128 }: { size?: number }) {
   const textSize = Math.round(size * (len <= 9 ? 0.21 : Math.max(0.1, 1.75 / len)));
   return (
     <span
-      className="inline-grid place-items-center overflow-hidden rounded-full bg-charcoal text-on-brand"
+      className="relative inline-grid place-items-center overflow-hidden rounded-full bg-charcoal text-on-brand"
       style={{ width: size, height: size }}
     >
       {b.logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={b.logoUrl} alt={b.nombre} className="h-[70%] w-[70%] object-contain" />
+        <CircleLogo src={b.logoUrl} fit={b.logoFit} alt={b.nombre} />
       ) : (
         <Wordmark size={textSize} />
       )}

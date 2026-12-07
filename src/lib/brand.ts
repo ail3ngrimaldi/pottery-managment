@@ -19,11 +19,24 @@ export type Brand = {
   onColor: string;
   /** dirección del logo subido (con versión para el caché), o null si se usa el de texto */
   logoUrl: string | null;
+  /** encuadre del logo dentro del círculo: tamaño (%) y corrimiento (% del círculo) */
+  logoFit: LogoFit;
   /** ícono de la app (pestaña, pantalla de inicio) */
   iconUrl: string;
 };
 
 export const DEFAULT_COLOR = "#161616";
+
+export type LogoFit = { zoom: number; x: number; y: number };
+export const DEFAULT_FIT: LogoFit = { zoom: 70, x: 0, y: 0 };
+
+/** Lee "zoom,x,y" guardado en la configuración, con límites */
+export function parseFit(raw: string | undefined): LogoFit {
+  if (!raw) return DEFAULT_FIT;
+  const [z, x, y] = raw.split(",").map((v) => (v.trim() === "" ? NaN : Number(v)));
+  const clamp = (n: number, lo: number, hi: number, d: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d);
+  return { zoom: clamp(z, 20, 250, DEFAULT_FIT.zoom), x: clamp(x, -50, 50, 0), y: clamp(y, -50, 50, 0) };
+}
 
 /** Texto claro u oscuro según qué contrasta mejor con el color */
 export function onColorFor(hex: string): string {
@@ -48,7 +61,7 @@ export const getBrand = cache(async (): Promise<Brand> => {
     const [rows, logos] = await Promise.all([
       sql<{ key: string; value: string }[]>`
         select key, value from settings
-        where key in ('taller_nombre', 'marca_texto', 'marca_sobretexto', 'taller_bajada', 'color_marca')`,
+        where key in ('taller_nombre', 'marca_texto', 'marca_sobretexto', 'taller_bajada', 'color_marca', 'logo_encuadre')`,
       sql<{ v: string }[]>`select extract(epoch from updated_at)::bigint::text as v from assets where key = 'logo'`,
     ]);
     m = new Map(rows.map((r) => [r.key, r.value]));
@@ -66,6 +79,7 @@ export const getBrand = cache(async (): Promise<Brand> => {
     color,
     onColor: onColorFor(color),
     logoUrl: logo ? `/marca/logo?v=${logo.v}` : null,
+    logoFit: parseFit(m.get("logo_encuadre")),
     iconUrl: logo ? `/marca/logo?v=${logo.v}` : `/marca/icono?c=${color.slice(1)}&l=${encodeURIComponent(initial(m.get("marca_texto") || nombre))}`,
   };
 });

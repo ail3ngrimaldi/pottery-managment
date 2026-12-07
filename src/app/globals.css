@@ -23,15 +23,15 @@
   --bad-bg: #fcecea;
 
   /* disponibilidad de turnos: verde = bastante lugar, naranja = pocos, rojo = completo (siempre con texto) */
-  --av-green-bg: #e3f1e7;
-  --av-green-line: #b7d8c1;
-  --av-green-ink: #1d6a43;
-  --av-orange-bg: #fce8d4;
-  --av-orange-line: #efc398;
-  --av-orange-ink: #9a4c0c;
-  --av-red-bg: #f9e0dd;
-  --av-red-line: #ebb6b0;
-  --av-red-ink: #a3261b;
+  --av-green-bg: #bfe2c8;
+  --av-green-line: #8fc6a0;
+  --av-green-ink: #155233;
+  --av-orange-bg: #f8cf9f;
+  --av-orange-line: #e8a764;
+  --av-orange-ink: #7a3a06;
+  --av-red-bg: #f2b9b2;
+  --av-red-line: #de8b82;
+  --av-red-ink: #8a1d13;
 
   /* series del gráfico — validadas (CVD/contraste) */
   --series-transfer: #2f5a96;
