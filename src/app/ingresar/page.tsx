@@ -29,8 +29,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/ingresar">
       </div>
       {isPublicDemo() && (
         <div className="mb-6 rounded-2xl border border-line bg-paper-2 p-5 text-center">
-          <p className="font-display text-lg">Probá la app</p>
-          <p className="mb-4 mt-0.5 text-[13px] text-ink-3">Datos de ejemplo · se reinician todos los días</p>
+          <p className="mb-4 font-display text-lg">Probá la app</p>
           {demo === "vacia" && <p className="mb-3 text-[13px] text-bad">La demo se está preparando, probá en un rato.</p>}
           <form action={demoLogin} className="grid grid-cols-2 gap-2">
             <button name="as" value="admin" className={buttonClass("primary", "md")}>

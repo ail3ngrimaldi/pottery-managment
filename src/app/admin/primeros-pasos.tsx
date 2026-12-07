@@ -2,6 +2,7 @@ import Link from "next/link";
 import { sql } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { Card, cx } from "@/components/ui";
+import { isPublicDemo } from "@/lib/demo-mode";
 
 /** Lista de primeros pasos para dejar el taller listo. Desaparece cuando está todo hecho. */
 export async function PrimerosPasos() {
@@ -15,6 +16,8 @@ export async function PrimerosPasos() {
                      or phone in ('5491122222222', '5491133333333')) as demo`,
   ]);
 
+  if (c.demo && isPublicDemo())
+    return <div className="mb-6 rounded-2xl border border-warn/30 bg-warn-bg p-4 text-sm text-warn">Los datos cargados son ficticios.</div>;
   if (c.demo)
     return (
       <div className="mb-6 rounded-2xl border border-warn/30 bg-warn-bg p-4 text-sm text-warn">

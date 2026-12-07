@@ -3,7 +3,6 @@ import { IBM_Plex_Mono, Inter, Jost, Libre_Caslon_Text } from "next/font/google"
 import type { CSSProperties } from "react";
 import { getBrand } from "@/lib/brand";
 import { BrandProvider } from "@/components/brand";
-import { isPublicDemo } from "@/lib/demo-mode";
 import "./globals.css";
 
 // Sans geométrica para títulos y números, serif para el logo, monoespaciada para etiquetas
@@ -36,11 +35,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         className="min-h-full flex flex-col font-sans text-[15px]"
         style={{ "--charcoal": brand.color, "--on-brand": brand.onColor } as CSSProperties}
       >
-        {isPublicDemo() && (
-          <div className="bg-warn-bg px-4 py-1.5 text-center text-[12px] text-ink-2 print:hidden">
-            Demo · los datos se reinician cada día
-          </div>
-        )}
         <BrandProvider brand={brand}>{children}</BrandProvider>
       </body>
     </html>
