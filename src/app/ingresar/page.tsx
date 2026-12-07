@@ -10,7 +10,7 @@ import { buttonClass } from "@/components/ui";
 import { LogoBadge } from "@/components/brand";
 import { LoginForm } from "./form";
 import { demoLogin } from "./actions";
-import { isPublicDemo } from "@/lib/demo-mode";
+import { DEMO_PASSWORD, isPublicDemo } from "@/lib/demo-mode";
 
 export const metadata: Metadata = { title: "Ingresar" };
 
@@ -40,6 +40,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/ingresar">
               Soy alumna
             </button>
           </form>
+          <p className="mt-4 text-[12px] leading-relaxed text-ink-3">
+            O con usuario y contraseña:
+            <br />
+            dueña <span className="font-medium text-ink-2">11 1111 1111</span> · alumna{" "}
+            <span className="font-medium text-ink-2">11 2222 2222</span>
+            <br />
+            contraseña <span className="font-medium text-ink-2">{DEMO_PASSWORD}</span>
+          </p>
         </div>
       )}
       <div className="relative rounded-2xl border border-line bg-paper p-6 pt-8 shadow-sm">
