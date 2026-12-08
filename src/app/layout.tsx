@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, Inter, Jost, Libre_Caslon_Text } from "next/font/google"
 import type { CSSProperties } from "react";
 import { getBrand } from "@/lib/brand";
 import { BrandProvider } from "@/components/brand";
+import { CREDITO } from "@/lib/credits";
 import "./globals.css";
 
 // Sans geométrica para títulos y números, serif para el logo, monoespaciada para etiquetas
@@ -36,6 +37,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         style={{ "--charcoal": brand.color, "--on-brand": brand.onColor } as CSSProperties}
       >
         <BrandProvider brand={brand}>{children}</BrandProvider>
+        <footer className="app-footer px-4 pb-6 pt-6 text-center text-[11px] text-ink-3 sm:pb-6 print:hidden">
+          Creado por{" "}
+          <a href="/estudio" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-ink">
+            {CREDITO.nombre}
+          </a>
+        </footer>
       </body>
     </html>
   );

@@ -49,7 +49,7 @@ export function AdminNav() {
 export function AdminTabBar() {
   const active = useActive();
   return (
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden">
+      <nav data-tabbar className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5">
           {ITEMS.map((it) => (
             <Link

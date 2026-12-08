@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import { sql } from "./db";
+import { isPublicDemo } from "./demo-mode";
 
 /** Marca del taller: lo que cambia de una instalación a otra */
 export type Brand = {
@@ -52,9 +53,22 @@ export function onColorFor(hex: string): string {
   return (0.88 + 0.05) / (L + 0.05) >= (L + 0.05) / (0.008 + 0.05) ? "#f3f1ec" : "#151515";
 }
 
+/** Marca fija de la demo pública: genérica, sin logo subido (no depende de lo que haya en la base) */
+const DEMO_BRAND = { nombre: "Mi Taller", marcaTexto: "mi taller.", sobretexto: "", bajada: "taller de arte", color: "#5b3a29" };
+
 export const getBrand = cache(async (): Promise<Brand> => {
   // La marca se lee en cada pedido (no se congela en el build)
   await connection();
+  if (isPublicDemo()) {
+    const d = DEMO_BRAND;
+    return {
+      ...d,
+      onColor: onColorFor(d.color),
+      logoUrl: null,
+      logoFit: DEFAULT_FIT,
+      iconUrl: `/marca/icono?c=${d.color.slice(1)}&l=${initial(d.marcaTexto)}`,
+    };
+  }
   let m = new Map<string, string>();
   let logo: { v: string } | undefined;
   try {
