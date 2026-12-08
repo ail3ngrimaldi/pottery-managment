@@ -71,7 +71,7 @@ export function AccesoForm({ s, url }: { s: Settings; url: string }) {
   return (
     <div className="space-y-4">
       <form onSubmit={keepValues(action)} className="flex flex-wrap items-end gap-3">
-        <Field label="Código del taller" hint="Vacío = solo entran con el link que les mandás" className="min-w-[200px] flex-1">
+        <Field label="Código del taller" hint="Mínimo 8, mezclá palabras y números. Vacío = solo con link" className="min-w-[200px] flex-1">
           <input name="codigo_taller" defaultValue={s.codigoTaller} autoComplete="off" className={inputClass} />
         </Field>
         <SubmitButton pending={pending} size="sm" className="mb-[22px]">Guardar</SubmitButton>

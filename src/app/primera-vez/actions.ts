@@ -10,6 +10,8 @@ import { getSettings } from "@/lib/settings";
 
 export type FirstTimeState = { error?: string; ident?: string; alreadyActive?: boolean };
 
+const WRONG_CODE = "primera:codigo-equivocado";
+
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, "");
 
 function sameCode(a: string, b: string) {
@@ -37,10 +39,18 @@ export async function firstTime(_p: FirstTimeState, form: FormData): Promise<Fir
     select count(*)::int as n from login_attempts where identifier = ${key} and created_at > now() - interval '15 minutes'`;
   if (n >= 6) return { error: "Demasiados intentos. Esperá unos minutos y probá de nuevo.", ident: raw };
 
+  // Límite general de códigos equivocados (todas las alumnas juntas): frena a quien prueba
+  // códigos al azar repartiendo los intentos entre muchos teléfonos o direcciones.
+  const [{ hora, dia }] = await sql<{ hora: number; dia: number }[]>`
+    select count(*) filter (where created_at > now() - interval '1 hour')::int as hora, count(*)::int as dia
+    from login_attempts where identifier = ${WRONG_CODE} and created_at > now() - interval '1 day'`;
+  if (hora >= 20 || dia >= 60)
+    return { error: "Hubo demasiados intentos con códigos equivocados. Probá más tarde o pedile al taller tu link de acceso.", ident: raw };
+
   const s = await getSettings();
   if (!s.codigoTaller) return { error: "Por ahora el taller te tiene que mandar tu link de acceso.", ident: raw };
   if (!sameCode(code, s.codigoTaller)) {
-    await sql`insert into login_attempts (identifier) values (${key})`;
+    await sql`insert into login_attempts (identifier) values (${key}), (${WRONG_CODE})`;
     return { error: "El código del taller no es correcto. Lo encontrás en el mensaje del taller.", ident: raw };
   }
   if (password.length < 6) return { error: "La contraseña tiene que tener al menos 6 caracteres.", ident: raw };

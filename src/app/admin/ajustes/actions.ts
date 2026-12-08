@@ -52,7 +52,7 @@ export async function saveCodigo(_p: FormState, form: FormData): Promise<FormSta
   await requireAdmin();
   if (isPublicDemo()) return { error: DEMO_BLOCKED };
   const code = String(form.get("codigo_taller") ?? "").trim().toLowerCase().replace(/\s+/g, "");
-  if (code && code.length < 6) return { error: "Usá al menos 6 letras o números (o dejalo vacío para desactivarlo)." };
+  if (code && code.length < 8) return { error: "Usá al menos 8 letras o números (o dejalo vacío para desactivarlo)." };
   await saveSetting("codigo_taller", code);
   return done();
 }
